@@ -2,8 +2,10 @@ require("dotenv").config();
 
 const express = require("express");
 const { MongoClient } = require("mongodb");
+const { initializeDatabase } = require("./databaseSetup");
 
 const authRoutes = require("./routes/authRoutes");
+const userRoutes = require("./routes/userRoutes");
 const customerRoutes = require("./routes/customerRoutes");
 const equipmentRoutes = require("./routes/equipmentRoutes");
 const eventRoutes = require("./routes/eventRoutes");
@@ -34,6 +36,7 @@ app.get("/", (request, response) => {
 });
 
 app.use("/api/auth", authRoutes);
+app.use("/api/users", userRoutes);
 app.use("/api/customers", customerRoutes);
 app.use("/api/equipment", equipmentRoutes);
 app.use("/api/events", eventRoutes);
@@ -47,6 +50,7 @@ async function startServer() {
 
         const database = client.db(process.env.DB_NAME);
         await database.command({ ping: 1 });
+        await initializeDatabase(database);
 
         app.locals.database = database;
 

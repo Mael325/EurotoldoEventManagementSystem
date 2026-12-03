@@ -2121,18 +2121,18 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
                             "Administración"
                     );
 
-            javax.swing.JMenuItem usersItem
-                    = createMenuItem(
-                            "Usuarios",
-                            null
-                    );
+        javax.swing.JMenuItem usersItem
+                = createMenuItem(
+                        "Usuarios",
+                        () -> {
+                            UserManagementDialog dialog
+                                    = new UserManagementDialog(
+                                            this
+                                    );
 
-            usersItem.setEnabled(false);
-
-            usersItem.setToolTipText(
-                    "Módulo de usuarios en preparación"
-            );
-
+                            dialog.setVisible(true);
+                        }
+                );
             administrationMenu.add(usersItem);
 
             administrationMenu.add(

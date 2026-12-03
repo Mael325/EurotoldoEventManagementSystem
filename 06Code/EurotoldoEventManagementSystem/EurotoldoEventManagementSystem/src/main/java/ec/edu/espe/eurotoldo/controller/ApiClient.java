@@ -19,6 +19,34 @@ public abstract class ApiClient {
     protected ApiResponse sendRequest(
             String method, String address, String json) {
 
+        return sendRequest(
+                method,
+                address,
+                json,
+                null
+        );
+    }
+
+    protected ApiResponse sendAuthorizedRequest(
+            String method,
+            String address,
+            String json,
+            String authorizationToken) {
+
+        return sendRequest(
+                method,
+                address,
+                json,
+                authorizationToken
+        );
+    }
+
+    private ApiResponse sendRequest(
+            String method,
+            String address,
+            String json,
+            String authorizationToken) {
+
         HttpURLConnection connection = null;
 
         try {
@@ -33,6 +61,15 @@ public abstract class ApiClient {
             connection.setRequestProperty(
                     "Accept", "application/json"
             );
+
+            if (authorizationToken != null
+                    && !authorizationToken.isBlank()) {
+
+                connection.setRequestProperty(
+                        "Authorization",
+                        "Bearer " + authorizationToken.trim()
+                );
+            }
 
             if (json != null) {
                 connection.setDoOutput(true);
