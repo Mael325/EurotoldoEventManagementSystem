@@ -32,7 +32,17 @@ router.patch(
         setUserStatus
 );
 
+router.put(
+        "/:id/status",
+        setUserStatus
+);
+
 router.patch(
+        "/:id/password",
+        changeUserPassword
+);
+
+router.put(
         "/:id/password",
         changeUserPassword
 );
