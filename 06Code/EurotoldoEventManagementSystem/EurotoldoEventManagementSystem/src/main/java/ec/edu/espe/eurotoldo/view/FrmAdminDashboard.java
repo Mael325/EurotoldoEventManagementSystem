@@ -55,6 +55,23 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
     public FrmAdminDashboard() {
         initComponents();
         setLocationRelativeTo(null);
+
+        configureSessionHeader();
+        configureInterfaceTexts();
+        configureMainMenu();
+        hideTabHeaders();
+
+        setTitle(
+                "Eurotoldo - Sistema de Gestión de Eventos"
+        );
+
+        setExtendedState(
+                javax.swing.JFrame.MAXIMIZED_BOTH
+        );
+
+        configureCustomerTable();
+        configureReservationView();
+        configureReportsView();
         loadInitialData();
     }
 
@@ -1876,6 +1893,1104 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
+    private void configureSessionHeader() {
+
+        ec.edu.espe.eurotoldo.model.UserSession session
+                = ec.edu.espe.eurotoldo.controller
+                        .SessionManager
+                        .getCurrentSession();
+
+        if (session == null) {
+
+            lblWelcome.setText(
+                    "EUROTOLDO | Sesión no identificada"
+            );
+
+            return;
+        }
+
+        lblWelcome.setText(
+                "Bienvenido, "
+                + session.getFullName()
+                + "  |  Rol: "
+                + session.getRoleDisplayName()
+        );
+    }
+
+    private void configureInterfaceTexts() {
+
+        btnLogout.setText("Cerrar sesión");
+
+        btnAddPromo1.setText(
+                "Marcar retiro completado"
+        );
+
+        btnAddPromo2.setText(
+                "Marcar montaje completado"
+        );
+
+        btnAddPromo6.setText("Eliminar");
+        btnAddPromo12.setText("Eliminar");
+        btnAddPromo19.setText("Eliminar");
+        btnAddPromo23.setText("Eliminar");
+        btnAddPromo27.setText("Eliminar");
+        btnAddPromo32.setText("Eliminar");
+        btnAddPromo36.setText("Eliminar");
+    }
+
+    private void configureMainMenu() {
+
+        javax.swing.JMenuBar menuBar
+                = new javax.swing.JMenuBar();
+
+        menuBar.setBackground(
+                new java.awt.Color(
+                        234,
+                        241,
+                        248
+                )
+        );
+
+        menuBar.setPreferredSize(
+                new java.awt.Dimension(
+                        0,
+                        38
+                )
+        );
+
+        menuBar.setBorder(
+                javax.swing.BorderFactory
+                        .createMatteBorder(
+                                0,
+                                0,
+                                1,
+                                0,
+                                new java.awt.Color(
+                                        180,
+                                        195,
+                                        210
+                                )
+                        )
+        );
+
+        javax.swing.JMenu systemMenu
+                = createMenu("Sistema");
+
+        systemMenu.add(
+                createMenuItem(
+                        "Inicio",
+                        () -> showModule(
+                                0,
+                                "Eventos"
+                        )
+                )
+        );
+
+        systemMenu.addSeparator();
+
+        systemMenu.add(
+                createMenuItem(
+                        "Cerrar sesión",
+                        () -> btnLogout.doClick()
+                )
+        );
+
+        systemMenu.add(
+                createMenuItem(
+                        "Salir",
+                        () -> System.exit(0)
+                )
+        );
+
+        javax.swing.JMenu managementMenu
+                = createMenu("Gestión");
+
+        managementMenu.add(
+                createMenuItem(
+                        "Clientes",
+                        () -> showModule(
+                                3,
+                                "Clientes"
+                        )
+                )
+        );
+
+
+        managementMenu.addSeparator();
+
+        managementMenu.add(
+                createMenuItem(
+                        "Buscar cliente...",
+                        () -> searchCustomer()
+                )
+        );
+
+        managementMenu.add(
+                createMenuItem(
+                        "Recargar clientes",
+                        () -> reloadCustomers()
+                )
+        );
+
+        managementMenu.add(
+                createMenuItem(
+                        "Eventos",
+                        () -> showModule(
+                                0,
+                                "Eventos"
+                        )
+                )
+        );
+
+        managementMenu.add(
+                createMenuItem(
+                        "Equipos",
+                        () -> showModule(
+                                1,
+                                "Equipos"
+                        )
+                )
+        );
+
+        managementMenu.add(
+                createMenuItem(
+                        "Categorías",
+                        () -> showModule(
+                                2,
+                                "Categorías"
+                        )
+                )
+        );
+
+        javax.swing.JMenu operationsMenu
+                = createMenu("Operaciones");
+
+        operationsMenu.add(
+                createMenuItem(
+                        "Cotizaciones",
+                        () -> showModule(
+                                4,
+                                "Cotizaciones"
+                        )
+                )
+        );
+
+        operationsMenu.add(
+                createMenuItem(
+                        "Reservas",
+                        () -> showModule(
+                                5,
+                                "Reservas"
+                        )
+                )
+        );
+
+        operationsMenu.add(
+                createMenuItem(
+                        "Pagos",
+                        () -> showModule(
+                                6,
+                                "Pagos"
+                        )
+                )
+        );
+
+        javax.swing.JMenu reportsMenu
+                = createMenu("Reportes");
+
+        reportsMenu.add(
+                createMenuItem(
+                        "Reportes generales",
+                        () -> showModule(
+                                7,
+                                "Reportes"
+                        )
+                )
+        );
+
+        menuBar.add(systemMenu);
+        menuBar.add(managementMenu);
+        menuBar.add(operationsMenu);
+        menuBar.add(reportsMenu);
+
+        if (ec.edu.espe.eurotoldo.controller
+                .SessionManager.isManager()) {
+
+            javax.swing.JMenu administrationMenu
+                    = createMenu(
+                            "Administración"
+                    );
+
+            javax.swing.JMenuItem usersItem
+                    = createMenuItem(
+                            "Usuarios",
+                            null
+                    );
+
+            usersItem.setEnabled(false);
+
+            usersItem.setToolTipText(
+                    "Módulo de usuarios en preparación"
+            );
+
+            administrationMenu.add(usersItem);
+
+            administrationMenu.add(
+                    createMenuItem(
+                            "Información de la sesión",
+                            this::showSessionInformation
+                    )
+            );
+
+            menuBar.add(administrationMenu);
+        }
+
+        javax.swing.JMenu helpMenu
+                = createMenu("Ayuda");
+
+        helpMenu.add(
+                createMenuItem(
+                        "Acerca de Eurotoldo",
+                        this::showAboutInformation
+                )
+        );
+
+        menuBar.add(helpMenu);
+
+        setJMenuBar(menuBar);
+        revalidate();
+        repaint();
+    }
+
+    private javax.swing.JMenu createMenu(
+            String text) {
+
+        javax.swing.JMenu menu
+                = new javax.swing.JMenu(text);
+
+        menu.setFont(
+                new java.awt.Font(
+                        "Segoe UI",
+                        java.awt.Font.BOLD,
+                        13
+                )
+        );
+
+        menu.setForeground(
+                new java.awt.Color(
+                        11,
+                        55,
+                        103
+                )
+        );
+
+        return menu;
+    }
+
+    private javax.swing.JMenuItem createMenuItem(
+            String text,
+            Runnable action) {
+
+        javax.swing.JMenuItem item
+                = new javax.swing.JMenuItem(text);
+
+        item.setFont(
+                new java.awt.Font(
+                        "Segoe UI",
+                        java.awt.Font.PLAIN,
+                        13
+                )
+        );
+
+        if (action != null) {
+
+            item.addActionListener(
+                    event -> action.run()
+            );
+        }
+
+        return item;
+    }
+
+    private void showModule(
+            int index,
+            String moduleName) {
+
+        if (index < 0
+                || index >= tabMain.getTabCount()) {
+
+            return;
+        }
+
+        tabMain.setSelectedIndex(index);
+
+        setTitle(
+                "Eurotoldo - "
+                + moduleName
+        );
+    }
+
+    private void hideTabHeaders() {
+
+        tabMain.setUI(
+                new javax.swing.plaf.basic
+                        .BasicTabbedPaneUI() {
+
+            @Override
+            protected int calculateTabAreaHeight(
+                    int tabPlacement,
+                    int horizontalRunCount,
+                    int maximumTabHeight) {
+
+                return 0;
+            }
+
+            @Override
+            protected void paintTabArea(
+                    java.awt.Graphics graphics,
+                    int tabPlacement,
+                    int selectedIndex) {
+            }
+        });
+
+        tabMain.setFocusable(false);
+
+        tabMain.setBorder(
+                javax.swing.BorderFactory
+                        .createEmptyBorder()
+        );
+    }
+
+    private void showSessionInformation() {
+
+        ec.edu.espe.eurotoldo.model.UserSession session
+                = ec.edu.espe.eurotoldo.controller
+                        .SessionManager
+                        .getCurrentSession();
+
+        if (session == null) {
+            return;
+        }
+
+        javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "Usuario: "
+                + session.getUsername()
+                + "\nNombre: "
+                + session.getFullName()
+                + "\nRol: "
+                + session.getRoleDisplayName(),
+                "Información de la sesión",
+                javax.swing.JOptionPane
+                        .INFORMATION_MESSAGE
+        );
+    }
+
+    private void showAboutInformation() {
+
+        javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "EUROTOLDO\n"
+                + "Sistema de Gestión de Eventos\n"
+                + "Versión 0.9.2\n\n"
+                + "Universidad de las Fuerzas "
+                + "Armadas ESPE",
+                "Acerca de Eurotoldo",
+                javax.swing.JOptionPane
+                        .INFORMATION_MESSAGE
+        );
+    }
+
+    private void configureCustomerTable() {
+
+        jLabel18.setText("Datos del cliente");
+
+        tblProducts5.setSelectionMode(
+                javax.swing.ListSelectionModel
+                        .SINGLE_SELECTION
+        );
+
+        tblProducts5.setAutoCreateRowSorter(true);
+
+        tblProducts5.setDefaultEditor(
+                Object.class,
+                null
+        );
+
+        tblProducts5.getSelectionModel()
+                .addListSelectionListener(
+                        event -> {
+
+                            if (!event.getValueIsAdjusting()) {
+                                loadSelectedCustomer();
+                            }
+                        }
+                );
+    }
+
+    private void loadSelectedCustomer() {
+
+        int viewRow = tblProducts5.getSelectedRow();
+
+        if (viewRow < 0) {
+            return;
+        }
+
+        int modelRow = tblProducts5
+                .convertRowIndexToModel(viewRow);
+
+        javax.swing.table.TableModel model
+                = tblProducts5.getModel();
+
+        jTextField14.setText(
+                String.valueOf(
+                        model.getValueAt(modelRow, 0)
+                )
+        );
+
+        jTextField15.setText(
+                String.valueOf(
+                        model.getValueAt(modelRow, 1)
+                )
+        );
+
+        jTextField16.setText(
+                String.valueOf(
+                        model.getValueAt(modelRow, 2)
+                )
+        );
+
+        jTextField17.setText(
+                String.valueOf(
+                        model.getValueAt(modelRow, 3)
+                )
+        );
+
+        jTextField18.setText(
+                String.valueOf(
+                        model.getValueAt(modelRow, 4)
+                )
+        );
+    }
+
+    private void clearCustomerForm() {
+
+        jTextField14.setText("");
+        jTextField15.setText("");
+        jTextField16.setText("");
+        jTextField17.setText("");
+        jTextField18.setText("");
+
+        tblProducts5.clearSelection();
+        jTextField14.requestFocusInWindow();
+    }
+
+    private void searchCustomer() {
+
+        showModule(
+                3,
+                "Clientes"
+        );
+
+        String criterion
+                = javax.swing.JOptionPane
+                        .showInputDialog(
+                                this,
+                                "Ingrese el ID o nombre "
+                                + "del cliente:",
+                                "Buscar cliente",
+                                javax.swing.JOptionPane
+                                        .QUESTION_MESSAGE
+                        );
+
+        if (criterion == null
+                || criterion.isBlank()) {
+
+            return;
+        }
+
+        String search = criterion
+                .trim()
+                .toLowerCase();
+
+        javax.swing.table.TableModel model
+                = tblProducts5.getModel();
+
+        for (int modelRow = 0;
+                modelRow < model.getRowCount();
+                modelRow++) {
+
+            String id = String.valueOf(
+                    model.getValueAt(modelRow, 0)
+            );
+
+            String name = String.valueOf(
+                    model.getValueAt(modelRow, 1)
+            ).toLowerCase();
+
+            if (id.equals(search)
+                    || name.contains(search)) {
+
+                int viewRow = tblProducts5
+                        .convertRowIndexToView(
+                                modelRow
+                        );
+
+                tblProducts5.setRowSelectionInterval(
+                        viewRow,
+                        viewRow
+                );
+
+                tblProducts5.scrollRectToVisible(
+                        tblProducts5.getCellRect(
+                                viewRow,
+                                0,
+                                true
+                        )
+                );
+
+                loadSelectedCustomer();
+                return;
+            }
+        }
+
+        javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "No se encontró un cliente "
+                + "con ese ID o nombre.",
+                "Cliente no encontrado",
+                javax.swing.JOptionPane
+                        .WARNING_MESSAGE
+        );
+    }
+
+    private void reloadCustomers() {
+
+        if (!customerController.loadCustomers()) {
+
+            showResult(
+                    false,
+                    "",
+                    "No se pudieron recargar "
+                    + "los clientes desde MongoDB."
+            );
+
+            return;
+        }
+
+        refreshCustomersTable();
+        clearCustomerForm();
+
+        showResult(
+                true,
+                "Clientes recargados correctamente.",
+                ""
+        );
+    }
+
+
+    private void configureReservationView() {
+
+        jLabel35.setText("Datos de la reserva");
+
+        jLabel44.setText(
+                "Equipos incluidos en la reserva"
+        );
+
+        btnAddPromo29.setText(
+                "Verificar disponibilidad y crear"
+        );
+
+        tblProducts7.setDefaultEditor(
+                Object.class,
+                null
+        );
+
+        tblProducts8.setDefaultEditor(
+                Object.class,
+                null
+        );
+
+        tblProducts7.setAutoCreateRowSorter(true);
+        tblProducts8.setAutoCreateRowSorter(true);
+
+        tblProducts8.setSelectionMode(
+                javax.swing.ListSelectionModel
+                        .SINGLE_SELECTION
+        );
+
+        jTextField26.setEditable(false);
+        jTextField28.setEditable(false);
+        jTextField31.setEditable(false);
+        jTextField32.setEditable(false);
+
+        jComboBox4.setEnabled(false);
+        jComboBox5.setEnabled(false);
+
+        tblProducts8.getSelectionModel()
+                .addListSelectionListener(
+                        event -> {
+
+                            if (!event.getValueIsAdjusting()) {
+                                loadSelectedReservation();
+                            }
+                        }
+                );
+    }
+
+    private void loadSelectedReservation() {
+
+        int viewRow = tblProducts8.getSelectedRow();
+
+        if (viewRow < 0) {
+            return;
+        }
+
+        int modelRow = tblProducts8
+                .convertRowIndexToModel(viewRow);
+
+        int reservationId = Integer.parseInt(
+                String.valueOf(
+                        tblProducts8.getModel()
+                                .getValueAt(
+                                        modelRow,
+                                        0
+                                )
+                )
+        );
+
+        Reservation reservation
+                = reservationController
+                        .findReservationById(
+                                reservationId
+                        );
+
+        showReservationDetails(reservation);
+    }
+
+    private void showReservationDetails(
+            Reservation reservation) {
+
+        if (reservation == null) {
+            return;
+        }
+
+        jTextField26.setText(
+                String.valueOf(reservation.getId())
+        );
+
+        jTextField27.setText(
+                String.valueOf(reservation.getId())
+        );
+
+        jTextField28.setText(
+                reservation.getCustomer().getName()
+        );
+
+        selectReservationEvent(
+                reservation.getEvent().getId()
+        );
+
+        selectReservationStatus(
+                reservation.getStatus()
+        );
+
+        jTextField31.setText(
+                formatDate(
+                        reservation.getReservationDate()
+                )
+        );
+
+        jTextField32.setText(
+                String.format(
+                        java.util.Locale.US,
+                        "%.2f",
+                        reservation.getTotalAmount()
+                )
+        );
+
+        refreshReservationAssignments(
+                reservation
+        );
+    }
+
+    private void selectReservationEvent(
+            int eventId) {
+
+        String prefix = eventId + " - ";
+
+        for (int index = 0;
+                index < jComboBox4.getItemCount();
+                index++) {
+
+            String item = jComboBox4
+                    .getItemAt(index);
+
+            if (item != null
+                    && item.startsWith(prefix)) {
+
+                jComboBox4.setSelectedIndex(index);
+                return;
+            }
+        }
+    }
+
+    private void selectReservationStatus(
+            String status) {
+
+        if (Reservation.CONFIRMED.equals(status)) {
+            jComboBox5.setSelectedItem(
+                    "Confirmada"
+            );
+
+        } else if (Reservation.CANCELLED
+                .equals(status)) {
+
+            jComboBox5.setSelectedItem(
+                    "Cancelada"
+            );
+
+        } else if (Reservation.COMPLETED
+                .equals(status)) {
+
+            jComboBox5.setSelectedItem(
+                    "Completada"
+            );
+
+        } else {
+            jComboBox5.setSelectedItem(
+                    "Pendiente"
+            );
+        }
+    }
+
+    private void refreshReservationAssignments(
+            Reservation reservation) {
+
+        DefaultTableModel model
+                = (DefaultTableModel)
+                        tblProducts7.getModel();
+
+        model.setRowCount(0);
+
+        if (reservation == null) {
+            return;
+        }
+
+        int rentalDays
+                = reservation.calculateRentalDays();
+
+        for (Assignment assignment
+                : reservation.getAssignments()) {
+
+            model.addRow(
+                    new Object[]{
+                        assignment.getId(),
+                        assignment.getEquipment()
+                                .getName(),
+                        assignment.getQuantity(),
+                        assignment.getEquipment()
+                                .getRentalPrice(),
+                        assignment.calculateSubtotal(
+                                rentalDays
+                        )
+                    }
+            );
+        }
+    }
+
+    private boolean confirmReservationCreation(
+            int quoteId) {
+
+        if (reservationController
+                .findReservationById(quoteId)
+                != null) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Ya existe una reserva "
+                    + "para la cotización "
+                    + quoteId + ".",
+                    "Reserva existente",
+                    JOptionPane.WARNING_MESSAGE
+            );
+
+            return false;
+        }
+
+        Quote quote = quoteController
+                .findQuoteById(quoteId);
+
+        if (quote == null) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "No existe la cotización "
+                    + quoteId + ".",
+                    "Cotización no encontrada",
+                    JOptionPane.WARNING_MESSAGE
+            );
+
+            return false;
+        }
+
+        if (!quote.isApproved()) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "La cotización debe estar "
+                    + "aprobada antes de crear "
+                    + "la reserva.",
+                    "Cotización pendiente",
+                    JOptionPane.WARNING_MESSAGE
+            );
+
+            return false;
+        }
+
+        if (quote.getAssignments() == null
+                || quote.getAssignments().isEmpty()) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "La cotización no contiene "
+                    + "equipos.",
+                    "Cotización sin equipos",
+                    JOptionPane.WARNING_MESSAGE
+            );
+
+            return false;
+        }
+
+        StringBuilder summary
+                = new StringBuilder();
+
+        summary.append(
+                "Cliente: "
+        ).append(
+                quote.getCustomer().getName()
+        ).append(
+                "\nEvento: "
+        ).append(
+                quote.getEvent().getName()
+        ).append(
+                "\nFechas: "
+        ).append(
+                formatDate(
+                        quote.getEvent()
+                                .getStartDate()
+                )
+        ).append(
+                " al "
+        ).append(
+                formatDate(
+                        quote.getEvent()
+                                .getEndDate()
+                )
+        ).append(
+                "\nDías de alquiler: "
+        ).append(
+                quote.calculateRentalDays()
+        ).append(
+                "\n\nDisponibilidad de equipos:\n"
+        );
+
+        boolean allAvailable = true;
+
+        for (Assignment assignment
+                : quote.getAssignments()) {
+
+            int equipmentId
+                    = assignment.getEquipment()
+                            .getId();
+
+            Equipment equipment
+                    = equipmentController
+                            .findEquipmentById(
+                                    equipmentId
+                            );
+
+            int reservedQuantity
+                    = reservationController
+                            .getReservedQuantity(
+                                    equipmentId,
+                                    quote.getEvent()
+                            );
+
+            int availableQuantity = 0;
+
+            if (equipment != null) {
+                availableQuantity = Math.max(
+                        0,
+                        equipment.getTotalQuantity()
+                        - reservedQuantity
+                );
+            }
+
+            boolean available
+                    = reservationController
+                            .isEquipmentAvailableForEvent(
+                                    equipmentId,
+                                    assignment.getQuantity(),
+                                    quote.getEvent()
+                            );
+
+            allAvailable
+                    = allAvailable && available;
+
+            summary.append(
+                    "• "
+            ).append(
+                    assignment.getEquipment()
+                            .getName()
+            ).append(
+                    ": solicitados "
+            ).append(
+                    assignment.getQuantity()
+            ).append(
+                    ", disponibles "
+            ).append(
+                    availableQuantity
+            ).append(
+                    available
+                    ? " [DISPONIBLE]"
+                    : " [NO DISPONIBLE]"
+            ).append(
+                    "\n"
+            );
+        }
+
+        summary.append(
+                "\nTotal de la reserva: $"
+        ).append(
+                String.format(
+                        java.util.Locale.US,
+                        "%.2f",
+                        quote.calculateTotal()
+                )
+        );
+
+        if (!allAvailable) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    summary.toString(),
+                    "Equipos no disponibles",
+                    JOptionPane.WARNING_MESSAGE
+            );
+
+            return false;
+        }
+
+        int confirmation
+                = JOptionPane.showConfirmDialog(
+                        this,
+                        summary
+                        + "\n\n¿Desea crear "
+                        + "la reserva?",
+                        "Verificación de disponibilidad",
+                        JOptionPane.YES_NO_OPTION,
+                        JOptionPane
+                                .INFORMATION_MESSAGE
+                );
+
+        return confirmation
+                == JOptionPane.YES_OPTION;
+    }
+
+    private void selectReservationRowById(
+            int reservationId) {
+
+        javax.swing.table.TableModel model
+                = tblProducts8.getModel();
+
+        for (int modelRow = 0;
+                modelRow < model.getRowCount();
+                modelRow++) {
+
+            int currentId = Integer.parseInt(
+                    String.valueOf(
+                            model.getValueAt(
+                                    modelRow,
+                                    0
+                            )
+                    )
+            );
+
+            if (currentId == reservationId) {
+
+                int viewRow = tblProducts8
+                        .convertRowIndexToView(
+                                modelRow
+                        );
+
+                tblProducts8
+                        .setRowSelectionInterval(
+                                viewRow,
+                                viewRow
+                        );
+
+                tblProducts8.scrollRectToVisible(
+                        tblProducts8.getCellRect(
+                                viewRow,
+                                0,
+                                true
+                        )
+                );
+
+                return;
+            }
+        }
+    }
+
+
+    private void configureReportsView() {
+
+        jLabel64.setText(
+                "Reporte general de Eurotoldo"
+        );
+
+        btnAddPromo40.setText(
+                "Exportar / Imprimir"
+        );
+
+        btnAddPromo39.setText(
+                "Limpiar tabla"
+        );
+
+        btnAddPromo38.setText(
+                "Volver al inicio"
+        );
+
+        jComboBox6.setModel(
+                new javax.swing
+                        .DefaultComboBoxModel<>(
+                                new String[]{
+                                    "CSV",
+                                    "PDF / Impresión"
+                                }
+                        )
+        );
+
+        tblProducts10.setDefaultEditor(
+                Object.class,
+                null
+        );
+
+        tblProducts10.setAutoCreateRowSorter(
+                true
+        );
+
+        tblProducts10.setSelectionMode(
+                javax.swing.ListSelectionModel
+                        .SINGLE_SELECTION
+        );
+
+        tblProducts10.setFillsViewportHeight(
+                true
+        );
+    }
+
     private void loadInitialData() {
         try {
             eventController.loadEvents();
@@ -2138,36 +3253,216 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
     }
 
     private void exportCurrentReport() {
-        if (!"CSV".equals(String.valueOf(jComboBox6.getSelectedItem()))) {
-            JOptionPane.showMessageDialog(this, "Por ahora la salida conectada es CSV. PDF y Excel quedan como opcion visual.", "Formato no disponible", JOptionPane.INFORMATION_MESSAGE);
+
+        String outputFormat = String.valueOf(
+                jComboBox6.getSelectedItem()
+        );
+
+        if (outputFormat.startsWith("PDF")) {
+            printCurrentReport();
             return;
         }
-        JFileChooser chooser = new JFileChooser();
-        chooser.setSelectedFile(new File("reporte-eurotoldo.csv"));
-        if (chooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) {
+
+        exportCurrentReportToCsv();
+    }
+
+    private void exportCurrentReportToCsv() {
+
+        if (tblProducts10.getRowCount() == 0) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "No existen datos para exportar.",
+                    "Reporte vacío",
+                    JOptionPane.WARNING_MESSAGE
+            );
+
             return;
         }
-        try (PrintWriter writer = new PrintWriter(chooser.getSelectedFile(), "UTF-8")) {
-            DefaultTableModel model = (DefaultTableModel) tblProducts10.getModel();
-            for (int column = 0; column < model.getColumnCount(); column++) {
-                if (column > 0) writer.print(';');
-                writer.print(model.getColumnName(column));
-            }
-            writer.println();
-            for (int row = 0; row < model.getRowCount(); row++) {
-                for (int column = 0; column < model.getColumnCount(); column++) {
-                    if (column > 0) writer.print(';');
-                    writer.print(String.valueOf(model.getValueAt(row, column)).replace(";", ","));
+
+        String reportType = String.valueOf(
+                jComboBox9.getSelectedItem()
+        );
+
+        JFileChooser chooser
+                = new JFileChooser();
+
+        chooser.setDialogTitle(
+                "Guardar reporte CSV"
+        );
+
+        chooser.setSelectedFile(
+                new File(
+                        "Reporte_"
+                        + reportType
+                        + "_Eurotoldo.csv"
+                )
+        );
+
+        if (chooser.showSaveDialog(this)
+                != JFileChooser.APPROVE_OPTION) {
+
+            return;
+        }
+
+        File selectedFile
+                = chooser.getSelectedFile();
+
+        if (!selectedFile.getName()
+                .toLowerCase()
+                .endsWith(".csv")) {
+
+            selectedFile = new File(
+                    selectedFile.getParentFile(),
+                    selectedFile.getName()
+                    + ".csv"
+            );
+        }
+
+        try (PrintWriter writer
+                = new PrintWriter(
+                        selectedFile,
+                        "UTF-8"
+                )) {
+
+            javax.swing.table.TableModel model
+                    = tblProducts10.getModel();
+
+            for (int column = 0;
+                    column < model.getColumnCount();
+                    column++) {
+
+                if (column > 0) {
+                    writer.print(';');
                 }
+
+                writer.print(
+                        model.getColumnName(column)
+                );
+            }
+
+            writer.println();
+
+            for (int row = 0;
+                    row < model.getRowCount();
+                    row++) {
+
+                for (int column = 0;
+                        column < model.getColumnCount();
+                        column++) {
+
+                    if (column > 0) {
+                        writer.print(';');
+                    }
+
+                    writer.print(
+                            String.valueOf(
+                                    model.getValueAt(
+                                            row,
+                                            column
+                                    )
+                            ).replace(
+                                    ";",
+                                    ","
+                            )
+                    );
+                }
+
                 writer.println();
             }
-            showResult(true, "Reporte CSV exportado.", "No se pudo exportar el reporte.");
+
+            showResult(
+                    true,
+                    "Reporte CSV guardado en:\n"
+                    + selectedFile
+                            .getAbsolutePath(),
+                    ""
+            );
+
         } catch (Exception exception) {
-            showResult(false, "", "No se pudo exportar el reporte: " + exception.getMessage());
+
+            showResult(
+                    false,
+                    "",
+                    "No se pudo exportar "
+                    + "el reporte: "
+                    + exception.getMessage()
+            );
+        }
+    }
+
+    private void printCurrentReport() {
+
+        if (tblProducts10.getRowCount() == 0) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "No existen datos para imprimir.",
+                    "Reporte vacío",
+                    JOptionPane.WARNING_MESSAGE
+            );
+
+            return;
+        }
+
+        String reportType = String.valueOf(
+                jComboBox9.getSelectedItem()
+        );
+
+        java.text.MessageFormat header
+                = new java.text.MessageFormat(
+                        "EUROTOLDO - Reporte de "
+                        + reportType
+                );
+
+        java.text.MessageFormat footer
+                = new java.text.MessageFormat(
+                        "Página {0}"
+                );
+
+        try {
+            boolean printed
+                    = tblProducts10.print(
+                            JTable.PrintMode
+                                    .FIT_WIDTH,
+                            header,
+                            footer
+                    );
+
+            if (printed) {
+                showResult(
+                        true,
+                        "Reporte procesado "
+                        + "correctamente.",
+                        ""
+                );
+
+            } else {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "La impresión fue cancelada.",
+                        "Impresión cancelada",
+                        JOptionPane
+                                .INFORMATION_MESSAGE
+                );
+            }
+
+        } catch (java.awt.print
+                .PrinterException exception) {
+
+            showResult(
+                    false,
+                    "",
+                    "No se pudo imprimir "
+                    + "el reporte: "
+                    + exception.getMessage()
+            );
         }
     }
 
     private void btnLogoutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLogoutActionPerformed
+        ec.edu.espe.eurotoldo.controller.SessionManager.closeSession();
+
         eventController.saveEvents();
         equipmentController.saveEquipment();
         customerController.saveCustomers();
@@ -2379,40 +3674,126 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
 
     private void btnAddPromo23ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo23ActionPerformed
         try {
-            showResult(customerController.removeCustomer(selectedId(tblProducts5, jTextField14)), "Cliente eliminado.", "No se pudo eliminar el cliente.");
-            refreshCustomersTable();
+            int customerId = selectedId(
+                    tblProducts5,
+                    jTextField14
+            );
+
+            int confirmation
+                    = javax.swing.JOptionPane
+                            .showConfirmDialog(
+                                    this,
+                                    "¿Está seguro de eliminar "
+                                    + "el cliente con ID "
+                                    + customerId + "?",
+                                    "Confirmar eliminación",
+                                    javax.swing.JOptionPane
+                                            .YES_NO_OPTION,
+                                    javax.swing.JOptionPane
+                                            .WARNING_MESSAGE
+                            );
+
+            if (confirmation
+                    != javax.swing.JOptionPane
+                            .YES_OPTION) {
+
+                return;
+            }
+
+            boolean removed
+                    = customerController
+                            .removeCustomer(customerId);
+
+            showResult(
+                    removed,
+                    "Cliente eliminado correctamente.",
+                    "No se pudo eliminar el cliente."
+            );
+
+            if (removed) {
+                refreshCustomersTable();
+                clearCustomerForm();
+            }
+
         } catch (RuntimeException exception) {
-            showResult(false, "", exception.getMessage());
+            showResult(
+                    false,
+                    "",
+                    exception.getMessage()
+            );
         }
     }//GEN-LAST:event_btnAddPromo23ActionPerformed
 
     private void btnAddPromo22ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo22ActionPerformed
         try {
-            Customer customer = new Customer(readInt(jTextField14, "ID"), jTextField15.getText().trim(), jTextField16.getText().trim(), jTextField17.getText().trim(), jTextField18.getText().trim());
-            showResult(customerController.updateCustomer(customer), "Cliente actualizado.", "No se pudo actualizar el cliente.");
-            refreshCustomersTable();
+            Customer customer = new Customer(
+                    readInt(jTextField14, "ID"),
+                    jTextField15.getText().trim(),
+                    jTextField16.getText().trim(),
+                    jTextField17.getText().trim(),
+                    jTextField18.getText().trim()
+            );
+
+            boolean updated
+                    = customerController
+                            .updateCustomer(customer);
+
+            showResult(
+                    updated,
+                    "Cliente actualizado correctamente.",
+                    "No se pudo actualizar el cliente."
+            );
+
+            if (updated) {
+                refreshCustomersTable();
+                clearCustomerForm();
+            }
+
         } catch (RuntimeException exception) {
-            showResult(false, "", exception.getMessage());
+            showResult(
+                    false,
+                    "",
+                    exception.getMessage()
+            );
         }
     }//GEN-LAST:event_btnAddPromo22ActionPerformed
 
     private void btnAddPromo21ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo21ActionPerformed
         try {
-            Customer customer = new Customer(readInt(jTextField14, "ID"), jTextField15.getText().trim(), jTextField16.getText().trim(), jTextField17.getText().trim(), jTextField18.getText().trim());
-            showResult(customerController.addCustomer(customer), "Cliente guardado.", "No se pudo guardar el cliente.");
-            refreshCustomersTable();
+            Customer customer = new Customer(
+                    readInt(jTextField14, "ID"),
+                    jTextField15.getText().trim(),
+                    jTextField16.getText().trim(),
+                    jTextField17.getText().trim(),
+                    jTextField18.getText().trim()
+            );
+
+            boolean saved
+                    = customerController
+                            .addCustomer(customer);
+
+            showResult(
+                    saved,
+                    "Cliente guardado correctamente.",
+                    "No se pudo guardar el cliente."
+            );
+
+            if (saved) {
+                refreshCustomersTable();
+                clearCustomerForm();
+            }
+
         } catch (RuntimeException exception) {
-            showResult(false, "", exception.getMessage());
+            showResult(
+                    false,
+                    "",
+                    exception.getMessage()
+            );
         }
     }//GEN-LAST:event_btnAddPromo21ActionPerformed
 
     private void btnAddPromo20ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo20ActionPerformed
-        jTextField14.setText("");
-        jTextField15.setText("");
-        jTextField16.setText("");
-        jTextField17.setText("");
-        jTextField18.setText("");
-        tblProducts5.clearSelection();
+        clearCustomerForm();
     }//GEN-LAST:event_btnAddPromo20ActionPerformed
 
     private void btnAddPromo15ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo15ActionPerformed
@@ -2524,14 +3905,45 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
 
     private void btnAddPromo29ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo29ActionPerformed
         try {
-            int quoteId = readInt(jTextField27, "ID de cotizacion");
-            boolean created = reservationController.createReservationFromQuote(quoteId);
-            jTextField26.setText(String.valueOf(quoteId));
-            showResult(created, "Reserva creada desde la cotizacion.", "La cotizacion debe estar aprobada y tener equipos disponibles.");
+            int quoteId = readInt(
+                    jTextField27,
+                    "ID de cotización"
+            );
+
+            if (!confirmReservationCreation(
+                    quoteId)) {
+
+                return;
+            }
+
+            boolean created
+                    = reservationController
+                            .createReservationFromQuote(
+                                    quoteId
+                            );
+
+            showResult(
+                    created,
+                    "Reserva creada correctamente.",
+                    "No se pudo crear la reserva. "
+                    + "Verifique la disponibilidad."
+            );
+
             refreshReservationsTable();
             refreshReportTable();
+
+            if (created) {
+                selectReservationRowById(
+                        quoteId
+                );
+            }
+
         } catch (RuntimeException exception) {
-            showResult(false, "", exception.getMessage());
+            showResult(
+                    false,
+                    "",
+                    exception.getMessage()
+            );
         }
     }//GEN-LAST:event_btnAddPromo29ActionPerformed
 
@@ -2656,7 +4068,7 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         /* Set the Nimbus look and feel */
         //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
         /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
+         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html
          */
         try {
             for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
