@@ -4,12 +4,49 @@
  */
 package ec.edu.espe.eurotoldo.view;
 
+import ec.edu.espe.eurotoldo.controller.CustomerController;
+import ec.edu.espe.eurotoldo.controller.EquipmentController;
+import ec.edu.espe.eurotoldo.controller.EventController;
+import ec.edu.espe.eurotoldo.controller.PaymentController;
+import ec.edu.espe.eurotoldo.controller.QuoteController;
+import ec.edu.espe.eurotoldo.controller.ReservationController;
+import ec.edu.espe.eurotoldo.model.Assignment;
+import ec.edu.espe.eurotoldo.model.Category;
+import ec.edu.espe.eurotoldo.model.CashPayment;
+import ec.edu.espe.eurotoldo.model.Customer;
+import ec.edu.espe.eurotoldo.model.Equipment;
+import ec.edu.espe.eurotoldo.model.Event;
+import ec.edu.espe.eurotoldo.model.Payment;
+import ec.edu.espe.eurotoldo.model.Quote;
+import ec.edu.espe.eurotoldo.model.Reservation;
+import ec.edu.espe.eurotoldo.model.TransferPayment;
+import java.io.File;
+import java.io.PrintWriter;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import javax.swing.DefaultComboBoxModel;
+import javax.swing.JFileChooser;
+import javax.swing.JOptionPane;
+import javax.swing.JTable;
+import javax.swing.table.DefaultTableModel;
+
 /**
  *
  * @author raef
  */
 public class FrmAdminDashboard extends javax.swing.JFrame {
-    
+    private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    private final EventController eventController = new EventController();
+    private final EquipmentController equipmentController = new EquipmentController();
+    private final CustomerController customerController = new CustomerController();
+    private final QuoteController quoteController = new QuoteController(customerController, eventController, equipmentController);
+    private final ReservationController reservationController = new ReservationController(quoteController, equipmentController);
+    private final PaymentController paymentController = new PaymentController(reservationController);
+    private final ArrayList<Category> categories = new ArrayList<>();
+    private Quote selectedQuote;
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FrmAdminDashboard.class.getName());
 
     /**
@@ -17,6 +54,8 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
      */
     public FrmAdminDashboard() {
         initComponents();
+        setLocationRelativeTo(null);
+        loadInitialData();
     }
 
     /**
@@ -1837,34 +1876,365 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
+    private void loadInitialData() {
+        try {
+            eventController.loadEvents();
+        } catch (RuntimeException exception) {
+            System.err.println("No se pudieron cargar los eventos: " + exception.getMessage());
+        }
+        try {
+            equipmentController.loadEquipment();
+        } catch (RuntimeException exception) {
+            System.err.println("No se pudieron cargar los equipos: " + exception.getMessage());
+        }
+        try {
+            customerController.loadCustomers();
+        } catch (RuntimeException exception) {
+            System.err.println("No se pudieron cargar los clientes: " + exception.getMessage());
+        }
+        try {
+            quoteController.loadQuotes();
+            reservationController.loadReservations();
+            paymentController.loadPayments();
+        } catch (RuntimeException exception) {
+            System.err.println("No se pudieron cargar cotizaciones, reservas o pagos: " + exception.getMessage());
+        }
+        refreshAllTables();
+    }
+
+    private void refreshAllTables() {
+        refreshEventsTable();
+        refreshEquipmentTable();
+        refreshCustomersTable();
+        refreshCategoriesTable();
+        refreshReservationsTable();
+        refreshPaymentsTable();
+        refreshEventChoices();
+        refreshReportTable();
+    }
+
+    private void refreshEventsTable() {
+        DefaultTableModel model = (DefaultTableModel) tblProducts2.getModel();
+        model.setRowCount(0);
+        for (Event event : eventController.getEvents()) {
+            model.addRow(new Object[]{
+                event.getId(), event.getName(), event.getEventType(), event.getLocation(),
+                formatDate(event.getStartDate()), formatDate(event.getEndDate()),
+                event.isSetupCompleted() ? "Completado" : "Pendiente",
+                event.isPickupCompleted() ? "Completado" : "Pendiente"
+            });
+        }
+    }
+
+    private void refreshEquipmentTable() {
+        DefaultTableModel model = (DefaultTableModel) tblProducts3.getModel();
+        model.setRowCount(0);
+        for (Equipment equipment : equipmentController.getEquipmentList()) {
+            String category = equipment.getCategory() == null ? "" : equipment.getCategory().getName();
+            model.addRow(new Object[]{
+                equipment.getId(), equipment.getName(), equipment.getEquipmentType(), category,
+                equipment.getRentalPrice(), equipment.getTotalQuantity(), equipment.getAvailableQuantity()
+            });
+            if (findCategoryByName(category) == null && !category.isBlank()) {
+                categories.add(new Category(categories.size() + 1, category, category));
+            }
+        }
+        refreshCategoriesTable();
+    }
+
+    private void refreshCustomersTable() {
+        DefaultTableModel model = (DefaultTableModel) tblProducts5.getModel();
+        model.setRowCount(0);
+        for (Customer customer : customerController.getCustomers()) {
+            model.addRow(new Object[]{
+                customer.getId(), customer.getName(), customer.getPhone(), customer.getEmail(), customer.getCity()
+            });
+        }
+    }
+
+    private void refreshCategoriesTable() {
+        DefaultTableModel model = (DefaultTableModel) tblProducts4.getModel();
+        model.setRowCount(0);
+        for (Category category : categories) {
+            model.addRow(new Object[]{category.getId(), category.getName(), category.getDescription()});
+        }
+    }
+
+    private void refreshEventChoices() {
+        if (eventController.getEvents().isEmpty()) {
+            return;
+        }
+        String[] choices = new String[eventController.getEvents().size()];
+        for (int index = 0; index < choices.length; index++) {
+            Event event = eventController.getEvents().get(index);
+            choices[index] = event.getId() + " - " + event.getName();
+        }
+        jComboBox3.setModel(new DefaultComboBoxModel<>(choices));
+        jComboBox4.setModel(new DefaultComboBoxModel<>(choices));
+    }
+
+    private void refreshQuoteAssignments() {
+        DefaultTableModel model = (DefaultTableModel) tblProducts6.getModel();
+        model.setRowCount(0);
+        if (selectedQuote == null) {
+            return;
+        }
+        for (Assignment assignment : selectedQuote.getAssignments()) {
+            model.addRow(new Object[]{
+                assignment.getId(), assignment.getEquipment().getName(), assignment.getQuantity(),
+                assignment.getEquipment().getRentalPrice(),
+                assignment.calculateSubtotal(selectedQuote.calculateRentalDays())
+            });
+        }
+        jTextField24.setText(String.valueOf(selectedQuote.calculateRentalDays()));
+        jTextField25.setText(String.valueOf(selectedQuote.calculateTotal()));
+        jTextField23.setText(String.valueOf(selectedQuote.calculateTotal()));
+    }
+
+    private void refreshReservationsTable() {
+        DefaultTableModel model = (DefaultTableModel) tblProducts8.getModel();
+        model.setRowCount(0);
+        for (Reservation reservation : reservationController.getReservations()) {
+            model.addRow(new Object[]{
+                reservation.getId(), reservation.getCustomer().getName(), reservation.getEvent().getName(),
+                reservation.getStatus(), formatDate(reservation.getReservationDate()), reservation.getTotalAmount()
+            });
+        }
+    }
+
+    private void refreshPaymentsTable() {
+        DefaultTableModel model = (DefaultTableModel) tblProducts9.getModel();
+        model.setRowCount(0);
+        for (Payment payment : paymentController.getPayments()) {
+            model.addRow(new Object[]{
+                payment.getId(), payment.getReservationId(), payment.getAmount(),
+                payment.getPaymentMethod(), payment.getPaymentDate()
+            });
+        }
+    }
+
+    private void refreshReportTable() {
+        String type = String.valueOf(jComboBox9.getSelectedItem());
+        DefaultTableModel model;
+        switch (type) {
+            case "Clientes" -> {
+                model = new DefaultTableModel(new String[]{"ID", "Nombre", "Telefono", "Email", "Ciudad"}, 0);
+                for (Customer customer : customerController.getCustomers()) {
+                    model.addRow(new Object[]{customer.getId(), customer.getName(), customer.getPhone(), customer.getEmail(), customer.getCity()});
+                }
+            }
+            case "Cotizaciones" -> {
+                model = new DefaultTableModel(new String[]{"ID", "Cliente", "Evento", "Total", "Estado"}, 0);
+                for (Quote quote : quoteController.getQuotes()) {
+                    model.addRow(new Object[]{quote.getId(), quote.getCustomer().getName(), quote.getEvent().getName(), quote.calculateTotal(), quote.isApproved() ? "Aprobada" : "Pendiente"});
+                }
+            }
+            case "Reservas" -> {
+                model = new DefaultTableModel(new String[]{"ID", "Cliente", "Evento", "Estado", "Fecha", "Total"}, 0);
+                for (Reservation reservation : reservationController.getReservations()) {
+                    model.addRow(new Object[]{reservation.getId(), reservation.getCustomer().getName(), reservation.getEvent().getName(), reservation.getStatus(), formatDate(reservation.getReservationDate()), reservation.getTotalAmount()});
+                }
+            }
+            case "Pagos" -> {
+                model = new DefaultTableModel(new String[]{"ID", "ID reserva", "Monto", "Metodo", "Fecha"}, 0);
+                for (Payment payment : paymentController.getPayments()) {
+                    model.addRow(new Object[]{payment.getId(), payment.getReservationId(), payment.getAmount(), payment.getPaymentMethod(), payment.getPaymentDate()});
+                }
+            }
+            default -> {
+                model = new DefaultTableModel(new String[]{"ID", "Nombre", "Tipo", "Ubicacion", "Fecha inicial", "Fecha final", "Montaje", "Retiro"}, 0);
+                for (Event event : eventController.getEvents()) {
+                    model.addRow(new Object[]{event.getId(), event.getName(), event.getEventType(), event.getLocation(), formatDate(event.getStartDate()), formatDate(event.getEndDate()), event.isSetupCompleted() ? "Completado" : "Pendiente", event.isPickupCompleted() ? "Completado" : "Pendiente"});
+                }
+            }
+        }
+        tblProducts10.setModel(model);
+    }
+
+    private Event eventFromForm() {
+        int id = readInt(jTextField1, "ID del evento");
+        LocalDate start = readDate(jTextField4, "Fecha inicial");
+        LocalDate end = readDate(jTextField5, "Fecha final");
+        return new Event(id, jTextField2.getText().trim(), String.valueOf(jComboBox1.getSelectedItem()), jTextField3.getText().trim(), start, end, null, null);
+    }
+
+    private Event eventFromSelection() {
+        int id = selectedId(tblProducts2, jTextField1);
+        return eventController.findEventById(id);
+    }
+
+    private Event eventFromQuoteSelection(javax.swing.JComboBox<String> combo) {
+        String selected = String.valueOf(combo.getSelectedItem());
+        try {
+            int id = Integer.parseInt(selected.split(" - ", 2)[0].trim());
+            return eventController.findEventById(id);
+        } catch (RuntimeException exception) {
+            for (Event event : eventController.getEvents()) {
+                if (event.getEventType().equals(selected)) {
+                    return event;
+                }
+            }
+            return null;
+        }
+    }
+
+    private int selectedId(JTable table, javax.swing.JTextField field) {
+        int row = table.getSelectedRow();
+        if (row >= 0) {
+            return Integer.parseInt(String.valueOf(table.getValueAt(row, 0)));
+        }
+        return readInt(field, "ID");
+    }
+
+    private int readInt(javax.swing.JTextField field, String label) {
+        try {
+            return Integer.parseInt(field.getText().trim());
+        } catch (NumberFormatException exception) {
+            throw new IllegalArgumentException(label + " debe ser un numero entero.");
+        }
+    }
+
+    private double readDouble(javax.swing.JTextField field, String label) {
+        try {
+            return Double.parseDouble(field.getText().trim().replace(',', '.'));
+        } catch (NumberFormatException exception) {
+            throw new IllegalArgumentException(label + " debe ser numerico.");
+        }
+    }
+
+    private LocalDate readDate(javax.swing.JTextField field, String label) {
+        String value = field.getText().trim();
+        try {
+            return LocalDate.parse(value, DATE_FORMAT);
+        } catch (DateTimeParseException exception) {
+            throw new IllegalArgumentException(label + " debe usar dd/MM/yyyy.");
+        }
+    }
+
+    private String formatDate(LocalDate date) {
+        return date == null ? "" : date.format(DATE_FORMAT);
+    }
+
+    private void showResult(boolean success, String successMessage, String failureMessage) {
+        JOptionPane.showMessageDialog(this, success ? successMessage : failureMessage, success ? "Operacion completada" : "Operacion no realizada", success ? JOptionPane.INFORMATION_MESSAGE : JOptionPane.WARNING_MESSAGE);
+    }
+
+    private Category findCategoryByName(String name) {
+        for (Category category : categories) {
+            if (category.getName().equalsIgnoreCase(name)) {
+                return category;
+            }
+        }
+        return null;
+    }
+
+    private Category findCategoryById(int id) {
+        for (Category category : categories) {
+            if (category.getId() == id) {
+                return category;
+            }
+        }
+        return null;
+    }
+
+    private void exportCurrentReport() {
+        if (!"CSV".equals(String.valueOf(jComboBox6.getSelectedItem()))) {
+            JOptionPane.showMessageDialog(this, "Por ahora la salida conectada es CSV. PDF y Excel quedan como opcion visual.", "Formato no disponible", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+        JFileChooser chooser = new JFileChooser();
+        chooser.setSelectedFile(new File("reporte-eurotoldo.csv"));
+        if (chooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+        try (PrintWriter writer = new PrintWriter(chooser.getSelectedFile(), "UTF-8")) {
+            DefaultTableModel model = (DefaultTableModel) tblProducts10.getModel();
+            for (int column = 0; column < model.getColumnCount(); column++) {
+                if (column > 0) writer.print(';');
+                writer.print(model.getColumnName(column));
+            }
+            writer.println();
+            for (int row = 0; row < model.getRowCount(); row++) {
+                for (int column = 0; column < model.getColumnCount(); column++) {
+                    if (column > 0) writer.print(';');
+                    writer.print(String.valueOf(model.getValueAt(row, column)).replace(";", ","));
+                }
+                writer.println();
+            }
+            showResult(true, "Reporte CSV exportado.", "No se pudo exportar el reporte.");
+        } catch (Exception exception) {
+            showResult(false, "", "No se pudo exportar el reporte: " + exception.getMessage());
+        }
+    }
+
     private void btnLogoutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLogoutActionPerformed
-        controller.saveAll();
+        eventController.saveEvents();
+        equipmentController.saveEquipment();
+        customerController.saveCustomers();
+        quoteController.saveQuotes();
+        reservationController.saveReservations();
+        paymentController.savePayments();
         this.dispose();
         new FrmLogin().setVisible(true);
     }//GEN-LAST:event_btnLogoutActionPerformed
 
     private void btnAddPromo1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo1ActionPerformed
-        // TODO add your handling code here:
+        try {
+            Event event = eventFromSelection();
+            showResult(event != null && eventController.markPickupCompleted(event.getId()), "Retiro marcado como completado.", "Primero seleccione un evento con montaje completado.");
+            refreshEventsTable();
+        } catch (RuntimeException exception) {
+            showResult(false, "", exception.getMessage());
+        }
     }//GEN-LAST:event_btnAddPromo1ActionPerformed
 
     private void btnAddPromo2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo2ActionPerformed
-        // TODO add your handling code here:
+        try {
+            Event event = eventFromSelection();
+            showResult(event != null && eventController.markSetupCompleted(event.getId()), "Montaje marcado como completado.", "Seleccione un evento valido.");
+            refreshEventsTable();
+        } catch (RuntimeException exception) {
+            showResult(false, "", exception.getMessage());
+        }
     }//GEN-LAST:event_btnAddPromo2ActionPerformed
 
     private void btnAddPromo3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo3ActionPerformed
-        // TODO add your handling code here:
+        jTextField1.setText("");
+        jTextField2.setText("");
+        jTextField3.setText("");
+        jTextField4.setText("");
+        jTextField5.setText("");
+        tblProducts2.clearSelection();
     }//GEN-LAST:event_btnAddPromo3ActionPerformed
 
     private void btnAddPromo5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo5ActionPerformed
-        // TODO add your handling code here:
+        try {
+            showResult(eventController.addEvent(eventFromForm()), "Evento guardado.", "No se pudo guardar el evento. Verifique que el ID no exista.");
+            refreshEventsTable();
+            refreshEventChoices();
+        } catch (RuntimeException exception) {
+            showResult(false, "", exception.getMessage());
+        }
     }//GEN-LAST:event_btnAddPromo5ActionPerformed
 
     private void btnAddPromo6ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo6ActionPerformed
-        // TODO add your handling code here:
+        try {
+            showResult(eventController.removeEvent(selectedId(tblProducts2, jTextField1)), "Evento eliminado.", "No se pudo eliminar el evento.");
+            refreshEventsTable();
+            refreshEventChoices();
+        } catch (RuntimeException exception) {
+            showResult(false, "", exception.getMessage());
+        }
     }//GEN-LAST:event_btnAddPromo6ActionPerformed
 
     private void btnAddPromo7ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo7ActionPerformed
-        // TODO add your handling code here:
+        try {
+            showResult(eventController.updateEvent(eventFromForm()), "Evento actualizado.", "No se pudo actualizar el evento.");
+            refreshEventsTable();
+            refreshEventChoices();
+        } catch (RuntimeException exception) {
+            showResult(false, "", exception.getMessage());
+        }
     }//GEN-LAST:event_btnAddPromo7ActionPerformed
 
     private void jTextField1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField1ActionPerformed
@@ -1872,27 +2242,68 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
     }//GEN-LAST:event_jTextField1ActionPerformed
 
     private void btnAddPromo4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo4ActionPerformed
-        // TODO add your handling code here:
+        showResult(equipmentController.exportEquipmentReport("equipos-eurotoldo.csv"), "Reporte de equipos exportado como equipos-eurotoldo.csv.", "No se pudo exportar el reporte de equipos.");
     }//GEN-LAST:event_btnAddPromo4ActionPerformed
 
     private void btnAddPromo8ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo8ActionPerformed
-        // TODO add your handling code here:
+        try {
+            int id = selectedId(tblProducts3, jTextField6);
+            int quantity = readInt(jTextField10, "Cantidad");
+            showResult(equipmentController.reserveEquipment(id, quantity), "Equipo reservado.", "No hay unidades disponibles o el equipo no existe.");
+            refreshEquipmentTable();
+        } catch (RuntimeException exception) {
+            showResult(false, "", exception.getMessage());
+        }
     }//GEN-LAST:event_btnAddPromo8ActionPerformed
 
     private void btnAddPromo9ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo9ActionPerformed
-        // TODO add your handling code here:
+        jTextField6.setText("");
+        jTextField7.setText("");
+        jTextField8.setText("");
+        jTextField9.setText("");
+        jTextField10.setText("");
+        tblProducts3.clearSelection();
     }//GEN-LAST:event_btnAddPromo9ActionPerformed
 
     private void btnAddPromo10ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo10ActionPerformed
-        // TODO add your handling code here:
+        try {
+            int id = readInt(jTextField6, "ID del equipo");
+            String name = jTextField7.getText().trim();
+            String categoryName = String.valueOf(jComboBox2.getSelectedItem());
+            Category category = findCategoryByName(categoryName);
+            if (category == null) {
+                category = new Category(categories.size() + 1, categoryName, categoryName);
+                categories.add(category);
+            }
+            Equipment equipment = new Equipment(id, name, category, readDouble(jTextField8, "Precio"), readInt(jTextField9, "Cantidad total"));
+            equipment.setAvailableQuantity(readInt(jTextField10, "Cantidad disponible"));
+            showResult(equipmentController.addEquipment(equipment), "Equipo guardado.", "No se pudo guardar el equipo.");
+            refreshEquipmentTable();
+        } catch (RuntimeException exception) {
+            showResult(false, "", exception.getMessage());
+        }
     }//GEN-LAST:event_btnAddPromo10ActionPerformed
 
     private void btnAddPromo11ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo11ActionPerformed
-        // TODO add your handling code here:
+        try {
+            int id = selectedId(tblProducts3, jTextField6);
+            if (!equipmentController.removeEquipment(id)) {
+                showResult(false, "", "No se pudo localizar el equipo para editarlo.");
+                return;
+            }
+            btnAddPromo10ActionPerformed(evt);
+        } catch (RuntimeException exception) {
+            showResult(false, "", exception.getMessage());
+        }
     }//GEN-LAST:event_btnAddPromo11ActionPerformed
 
     private void btnAddPromo12ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo12ActionPerformed
-        // TODO add your handling code here:
+        try {
+            showResult(equipmentController.removeEquipment(selectedId(tblProducts3, jTextField6)), "Equipo eliminado.", "No se pudo eliminar el equipo.");
+            refreshEquipmentTable();
+        } catch (RuntimeException exception) {
+            showResult(false, "", exception.getMessage());
+        }
     }//GEN-LAST:event_btnAddPromo12ActionPerformed
 
     private void jTextField6ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField6ActionPerformed
@@ -1900,23 +2311,62 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
     }//GEN-LAST:event_jTextField6ActionPerformed
 
     private void btnAddPromo13ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo13ActionPerformed
-        // TODO add your handling code here:
+        try {
+            int id = selectedId(tblProducts3, jTextField6);
+            int quantity = readInt(jTextField10, "Cantidad");
+            showResult(equipmentController.releaseEquipment(id, quantity), "Equipo liberado.", "No se pudo liberar esa cantidad.");
+            refreshEquipmentTable();
+        } catch (RuntimeException exception) {
+            showResult(false, "", exception.getMessage());
+        }
     }//GEN-LAST:event_btnAddPromo13ActionPerformed
 
     private void btnAddPromo16ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo16ActionPerformed
-        // TODO add your handling code here:
+        jTextField11.setText("");
+        jTextField12.setText("");
+        jTextField13.setText("");
+        tblProducts4.clearSelection();
     }//GEN-LAST:event_btnAddPromo16ActionPerformed
 
     private void btnAddPromo17ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo17ActionPerformed
-        // TODO add your handling code here:
+        try {
+            int id = readInt(jTextField11, "ID de categoria");
+            if (findCategoryById(id) != null) {
+                showResult(false, "", "Ya existe una categoria con ese ID.");
+                return;
+            }
+            categories.add(new Category(id, jTextField12.getText().trim(), jTextField13.getText().trim()));
+            refreshCategoriesTable();
+            showResult(true, "Categoria guardada.", "");
+        } catch (RuntimeException exception) {
+            showResult(false, "", exception.getMessage());
+        }
     }//GEN-LAST:event_btnAddPromo17ActionPerformed
 
     private void btnAddPromo18ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo18ActionPerformed
-        // TODO add your handling code here:
+        try {
+            Category category = findCategoryById(selectedId(tblProducts4, jTextField11));
+            if (category == null) {
+                showResult(false, "", "Seleccione una categoria.");
+                return;
+            }
+            category.setName(jTextField12.getText().trim());
+            category.setDescription(jTextField13.getText().trim());
+            refreshCategoriesTable();
+            showResult(true, "Categoria actualizada.", "");
+        } catch (RuntimeException exception) {
+            showResult(false, "", exception.getMessage());
+        }
     }//GEN-LAST:event_btnAddPromo18ActionPerformed
 
     private void btnAddPromo19ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo19ActionPerformed
-        // TODO add your handling code here:
+        try {
+            Category category = findCategoryById(selectedId(tblProducts4, jTextField11));
+            showResult(category != null && categories.remove(category), "Categoria eliminada.", "No se pudo eliminar la categoria.");
+            refreshCategoriesTable();
+        } catch (RuntimeException exception) {
+            showResult(false, "", exception.getMessage());
+        }
     }//GEN-LAST:event_btnAddPromo19ActionPerformed
 
     private void jTextField11ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField11ActionPerformed
@@ -1928,39 +2378,120 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
     }//GEN-LAST:event_jTextField14ActionPerformed
 
     private void btnAddPromo23ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo23ActionPerformed
-        // TODO add your handling code here:
+        try {
+            showResult(customerController.removeCustomer(selectedId(tblProducts5, jTextField14)), "Cliente eliminado.", "No se pudo eliminar el cliente.");
+            refreshCustomersTable();
+        } catch (RuntimeException exception) {
+            showResult(false, "", exception.getMessage());
+        }
     }//GEN-LAST:event_btnAddPromo23ActionPerformed
 
     private void btnAddPromo22ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo22ActionPerformed
-        // TODO add your handling code here:
+        try {
+            Customer customer = new Customer(readInt(jTextField14, "ID"), jTextField15.getText().trim(), jTextField16.getText().trim(), jTextField17.getText().trim(), jTextField18.getText().trim());
+            showResult(customerController.updateCustomer(customer), "Cliente actualizado.", "No se pudo actualizar el cliente.");
+            refreshCustomersTable();
+        } catch (RuntimeException exception) {
+            showResult(false, "", exception.getMessage());
+        }
     }//GEN-LAST:event_btnAddPromo22ActionPerformed
 
     private void btnAddPromo21ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo21ActionPerformed
-        // TODO add your handling code here:
+        try {
+            Customer customer = new Customer(readInt(jTextField14, "ID"), jTextField15.getText().trim(), jTextField16.getText().trim(), jTextField17.getText().trim(), jTextField18.getText().trim());
+            showResult(customerController.addCustomer(customer), "Cliente guardado.", "No se pudo guardar el cliente.");
+            refreshCustomersTable();
+        } catch (RuntimeException exception) {
+            showResult(false, "", exception.getMessage());
+        }
     }//GEN-LAST:event_btnAddPromo21ActionPerformed
 
     private void btnAddPromo20ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo20ActionPerformed
-        // TODO add your handling code here:
+        jTextField14.setText("");
+        jTextField15.setText("");
+        jTextField16.setText("");
+        jTextField17.setText("");
+        jTextField18.setText("");
+        tblProducts5.clearSelection();
     }//GEN-LAST:event_btnAddPromo20ActionPerformed
 
     private void btnAddPromo15ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo15ActionPerformed
-        // TODO add your handling code here:
+        try {
+            if (selectedQuote == null) {
+                showResult(false, "", "Primero guarde o seleccione una cotizacion.");
+                return;
+            }
+            int row = tblProducts3.getSelectedRow();
+            if (row < 0) {
+                showResult(false, "", "Seleccione un equipo en la pestana Equipos.");
+                return;
+            }
+            int equipmentId = Integer.parseInt(String.valueOf(tblProducts3.getValueAt(row, 0)));
+            int quantity = 1;
+            if (!jTextField10.getText().trim().isEmpty()) {
+                quantity = Math.max(1, readInt(jTextField10, "Cantidad"));
+            }
+            int assignmentId = selectedQuote.getAssignments().size() + 1;
+            showResult(quoteController.addAssignment(selectedQuote.getId(), assignmentId, equipmentId, quantity), "Equipo agregado a la cotizacion.", "No se pudo agregar el equipo. Verifique disponibilidad y cantidad.");
+            selectedQuote = quoteController.findQuoteById(selectedQuote.getId());
+            refreshQuoteAssignments();
+        } catch (RuntimeException exception) {
+            showResult(false, "", exception.getMessage());
+        }
     }//GEN-LAST:event_btnAddPromo15ActionPerformed
 
     private void btnAddPromo24ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo24ActionPerformed
-        // TODO add your handling code here:
+        selectedQuote = null;
+        jTextField19.setText("");
+        jTextField20.setText("");
+        jTextField21.setText("");
+        jTextField23.setText("");
+        jTextField24.setText("");
+        jTextField25.setText("");
+        ((DefaultTableModel) tblProducts6.getModel()).setRowCount(0);
     }//GEN-LAST:event_btnAddPromo24ActionPerformed
 
     private void btnAddPromo25ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo25ActionPerformed
-        // TODO add your handling code here:
+        try {
+            int quoteId = readInt(jTextField19, "ID de cotizacion");
+            int customerId = readInt(jTextField20, "ID del cliente");
+            Event event = eventFromQuoteSelection(jComboBox3);
+            if (event == null) {
+                showResult(false, "", "Seleccione un evento valido.");
+                return;
+            }
+            boolean saved = quoteController.createQuote(quoteId, customerId, event.getId());
+            selectedQuote = quoteController.findQuoteById(quoteId);
+            showResult(saved, "Cotizacion guardada.", "No se pudo guardar la cotizacion. Verifique cliente, evento e ID.");
+            refreshQuoteAssignments();
+            refreshReportTable();
+        } catch (RuntimeException exception) {
+            showResult(false, "", exception.getMessage());
+        }
     }//GEN-LAST:event_btnAddPromo25ActionPerformed
 
     private void btnAddPromo26ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo26ActionPerformed
-        // TODO add your handling code here:
+        try {
+            int id = readInt(jTextField19, "ID de cotizacion");
+            showResult(quoteController.approveQuote(id), "Cotizacion aprobada.", "Agregue equipos y verifique el total antes de aprobar.");
+            selectedQuote = quoteController.findQuoteById(id);
+            refreshQuoteAssignments();
+            refreshReportTable();
+        } catch (RuntimeException exception) {
+            showResult(false, "", exception.getMessage());
+        }
     }//GEN-LAST:event_btnAddPromo26ActionPerformed
 
     private void btnAddPromo27ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo27ActionPerformed
-        // TODO add your handling code here:
+        try {
+            int id = readInt(jTextField19, "ID de cotizacion");
+            showResult(quoteController.removeQuote(id), "Cotizacion eliminada.", "No se pudo eliminar la cotizacion aprobada o inexistente.");
+            selectedQuote = null;
+            refreshQuoteAssignments();
+            refreshReportTable();
+        } catch (RuntimeException exception) {
+            showResult(false, "", exception.getMessage());
+        }
     }//GEN-LAST:event_btnAddPromo27ActionPerformed
 
     private void jTextField19ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField19ActionPerformed
@@ -1968,7 +2499,23 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
     }//GEN-LAST:event_jTextField19ActionPerformed
 
     private void btnAddPromo28ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo28ActionPerformed
-        // TODO add your handling code here:
+        try {
+            if (selectedQuote == null) {
+                showResult(false, "", "Seleccione una cotizacion primero.");
+                return;
+            }
+            int row = tblProducts6.getSelectedRow();
+            if (row < 0) {
+                showResult(false, "", "Seleccione el equipo asignado que desea quitar.");
+                return;
+            }
+            int assignmentId = Integer.parseInt(String.valueOf(tblProducts6.getValueAt(row, 0)));
+            showResult(quoteController.removeAssignment(selectedQuote.getId(), assignmentId), "Equipo quitado de la cotizacion.", "No se pudo quitar el equipo.");
+            selectedQuote = quoteController.findQuoteById(selectedQuote.getId());
+            refreshQuoteAssignments();
+        } catch (RuntimeException exception) {
+            showResult(false, "", exception.getMessage());
+        }
     }//GEN-LAST:event_btnAddPromo28ActionPerformed
 
     private void jTextField24ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField24ActionPerformed
@@ -1976,19 +2523,46 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
     }//GEN-LAST:event_jTextField24ActionPerformed
 
     private void btnAddPromo29ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo29ActionPerformed
-        // TODO add your handling code here:
+        try {
+            int quoteId = readInt(jTextField27, "ID de cotizacion");
+            boolean created = reservationController.createReservationFromQuote(quoteId);
+            jTextField26.setText(String.valueOf(quoteId));
+            showResult(created, "Reserva creada desde la cotizacion.", "La cotizacion debe estar aprobada y tener equipos disponibles.");
+            refreshReservationsTable();
+            refreshReportTable();
+        } catch (RuntimeException exception) {
+            showResult(false, "", exception.getMessage());
+        }
     }//GEN-LAST:event_btnAddPromo29ActionPerformed
 
     private void btnAddPromo30ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo30ActionPerformed
-        // TODO add your handling code here:
+        try {
+            showResult(reservationController.cancelReservation(selectedId(tblProducts8, jTextField26)), "Reserva cancelada.", "No se pudo cancelar la reserva.");
+            refreshReservationsTable();
+            refreshReportTable();
+        } catch (RuntimeException exception) {
+            showResult(false, "", exception.getMessage());
+        }
     }//GEN-LAST:event_btnAddPromo30ActionPerformed
 
     private void btnAddPromo31ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo31ActionPerformed
-        // TODO add your handling code here:
+        try {
+            showResult(reservationController.completeReservation(selectedId(tblProducts8, jTextField26)), "Reserva completada.", "Solo se puede completar una reserva confirmada.");
+            refreshReservationsTable();
+            refreshReportTable();
+        } catch (RuntimeException exception) {
+            showResult(false, "", exception.getMessage());
+        }
     }//GEN-LAST:event_btnAddPromo31ActionPerformed
 
     private void btnAddPromo32ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo32ActionPerformed
-        // TODO add your handling code here:
+        try {
+            showResult(reservationController.removeReservation(selectedId(tblProducts8, jTextField26)), "Reserva eliminada.", "Solo se pueden eliminar reservas canceladas.");
+            refreshReservationsTable();
+            refreshReportTable();
+        } catch (RuntimeException exception) {
+            showResult(false, "", exception.getMessage());
+        }
     }//GEN-LAST:event_btnAddPromo32ActionPerformed
 
     private void jTextField26ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField26ActionPerformed
@@ -1996,19 +2570,55 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
     }//GEN-LAST:event_jTextField26ActionPerformed
 
     private void btnAddPromo34ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo34ActionPerformed
-        // TODO add your handling code here:
+        jTextField29.setText("");
+        jTextField30.setText("");
+        jTextField33.setText("");
+        jTextField34.setText("");
+        jTextField38.setText("");
+        tblProducts9.clearSelection();
     }//GEN-LAST:event_btnAddPromo34ActionPerformed
 
     private void btnAddPromo35ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo35ActionPerformed
-        // TODO add your handling code here:
+        try {
+            int paymentId = readInt(jTextField29, "ID del pago");
+            int reservationId = readInt(jTextField30, "ID de reserva");
+            double amount = readDouble(jTextField33, "Monto");
+            boolean saved;
+            if ("Transferencia".equals(String.valueOf(jComboBox8.getSelectedItem()))) {
+                saved = paymentController.addTransferPayment(paymentId, reservationId, amount, String.valueOf(jComboBox7.getSelectedItem()), jTextField38.getText().trim());
+            } else {
+                String receivedBy = jTextField38.getText().trim().isEmpty() ? "Administrador" : jTextField38.getText().trim();
+                saved = paymentController.addCashPayment(paymentId, reservationId, amount, receivedBy);
+            }
+            showResult(saved, "Pago registrado.", "No se pudo registrar el pago. Verifique reserva, monto e ID.");
+            refreshPaymentsTable();
+            refreshReportTable();
+        } catch (RuntimeException exception) {
+            showResult(false, "", exception.getMessage());
+        }
     }//GEN-LAST:event_btnAddPromo35ActionPerformed
 
     private void btnAddPromo36ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo36ActionPerformed
-        // TODO add your handling code here:
+        try {
+            showResult(paymentController.removePayment(selectedId(tblProducts9, jTextField29)), "Pago eliminado.", "No se pudo eliminar el pago.");
+            refreshPaymentsTable();
+            refreshReportTable();
+        } catch (RuntimeException exception) {
+            showResult(false, "", exception.getMessage());
+        }
     }//GEN-LAST:event_btnAddPromo36ActionPerformed
 
     private void btnAddPromo37ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo37ActionPerformed
-        // TODO add your handling code here:
+        try {
+            int reservationId = readInt(jTextField30, "ID de reserva");
+            double paid = paymentController.calculatePaidAmount(reservationId);
+            double balance = paymentController.calculateBalance(reservationId);
+            jTextField36.setText(String.valueOf(paid));
+            jTextField37.setText(String.valueOf(balance));
+            JOptionPane.showMessageDialog(this, "Pagado: " + paid + "\nSaldo pendiente: " + balance, "Saldo de reserva", JOptionPane.INFORMATION_MESSAGE);
+        } catch (RuntimeException exception) {
+            showResult(false, "", exception.getMessage());
+        }
     }//GEN-LAST:event_btnAddPromo37ActionPerformed
 
     private void jTextField29ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField29ActionPerformed
@@ -2024,19 +2634,19 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
     }//GEN-LAST:event_jTextField34ActionPerformed
 
     private void btnAddPromo40ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo40ActionPerformed
-        // TODO add your handling code here:
+        exportCurrentReport();
     }//GEN-LAST:event_btnAddPromo40ActionPerformed
 
     private void btnAddPromo39ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo39ActionPerformed
-        // TODO add your handling code here:
+        ((DefaultTableModel) tblProducts10.getModel()).setRowCount(0);
     }//GEN-LAST:event_btnAddPromo39ActionPerformed
 
     private void btnAddPromo38ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo38ActionPerformed
-        // TODO add your handling code here:
+        tabMain.setSelectedIndex(0);
     }//GEN-LAST:event_btnAddPromo38ActionPerformed
 
     private void jComboBox9ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jComboBox9ActionPerformed
-        // TODO add your handling code here:
+        refreshReportTable();
     }//GEN-LAST:event_jComboBox9ActionPerformed
 
     /**

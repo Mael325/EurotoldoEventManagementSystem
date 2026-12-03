@@ -4,12 +4,16 @@
  */
 package ec.edu.espe.eurotoldo.view;
 
+import ec.edu.espe.eurotoldo.controller.UserController;
+import ec.edu.espe.eurotoldo.model.User;
+import javax.swing.JOptionPane;
+
 /**
  *
  * @author raef
  */
 public class FrmLogin extends javax.swing.JFrame {
-    
+    private final UserController userController = new UserController();
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FrmLogin.class.getName());
 
     /**
@@ -160,20 +164,14 @@ public class FrmLogin extends javax.swing.JFrame {
             return;
         }
 
-        Person logged = controller.getSalesManagement().authenticateUser(user, pass);
+        User logged = userController.login(user, pass);
         if (logged == null) {
             JOptionPane.showMessageDialog(this, "Credenciales incorrectas. Verifique sus datos.", "Acceso Denegado", JOptionPane.ERROR_MESSAGE);
             return;
         }
 
         this.dispose();
-        if (logged instanceof Admin admin) {
-            new FrmAdminDashboard(admin).setVisible(true);
-        } else if (logged instanceof Seller seller) {
-            new FrmSellerDashboard(seller).setVisible(true);
-        } else if (logged instanceof Customer customer) {
-            new FrmCustomerDashboard(customer).setVisible(true);
-        }
+        new FrmAdminDashboard().setVisible(true);
     }//GEN-LAST:event_btnLoginActionPerformed
 
     /**

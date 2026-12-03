@@ -20,6 +20,20 @@ public class UserController {
 
     public boolean loadUsers() {
         this.users = fileManager.loadUsers();
+        if (this.users == null) {
+            return false;
+        }
+
+        boolean migrated = false;
+        for (User user : this.users) {
+            if (!PasswordHasher.isHash(user.getPassword())) {
+                user.setPassword(PasswordHasher.hash(user.getPassword()));
+                migrated = true;
+            }
+        }
+        if (migrated) {
+            saveUsers();
+        }
         return this.users != null;
     }
 
@@ -52,6 +66,9 @@ public class UserController {
             System.out.println("Error: El nombre de usuario '" + user.getUsername() + "' ya existe.");
             return false;
         }
+        if (!PasswordHasher.isHash(user.getPassword())) {
+            user.setPassword(PasswordHasher.hash(user.getPassword()));
+        }
         users.add(user);
         return saveUsers();
     }
@@ -82,7 +99,8 @@ public class UserController {
             return null;
         }
         User user = findUserByUsername(username);
-        if (user == null || !user.isActive() || !user.checkPassword(password)) {
+        if (user == null || !user.isActive()
+                || !PasswordHasher.hash(password).equals(user.getPassword())) {
             return null;
         }
         return user;
@@ -104,7 +122,9 @@ public class UserController {
         }
 
         existingUser.setUsername(updatedUser.getUsername());
-        existingUser.setPassword(updatedUser.getPassword());
+        String password = updatedUser.getPassword();
+        existingUser.setPassword(PasswordHasher.isHash(password)
+                ? password : PasswordHasher.hash(password));
         existingUser.setFullName(updatedUser.getFullName());
         existingUser.setRole(updatedUser.getRole());
         existingUser.setActive(updatedUser.isActive());

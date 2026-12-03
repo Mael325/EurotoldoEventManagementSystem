@@ -2,8 +2,24 @@
   {
     "id": 1,
     "username": "Gerente",
-    "password": "123",
+    "password": "a665a45920422f9d417e4867efdc4fb8a04a1f3fff1fa07e998e86f7f7a27ae3",
     "fullName": "Juan Jose",
+    "role": "ADMINISTRATOR",
+    "active": true
+  },
+  {
+    "id": 2,
+    "username": "Anthony",
+    "password": "58bb119c35513a451d24dc20ef0e9031ec85b35bfc919d263e7e5d9868909cb5",
+    "fullName": "Anthony",
+    "role": "ADMINISTRATOR",
+    "active": true
+  },
+  {
+    "id": 3,
+    "username": "Anthony123",
+    "password": "db1f87649d1e48643b90bf5baa00b40249ce856b6f0a7fceacc28f1b520ff56c",
+    "fullName": "Anthony",
     "role": "ADMINISTRATOR",
     "active": true
   }
