@@ -4,16 +4,18 @@
  */
 package ec.edu.espe.eurotoldo.view;
 
-import ec.edu.espe.eurotoldo.controller.UserController;
-import ec.edu.espe.eurotoldo.model.User;
+import ec.edu.espe.eurotoldo.controller.AuthApiClient;
+import ec.edu.espe.eurotoldo.controller.SessionManager;
+import ec.edu.espe.eurotoldo.model.UserSession;
 import javax.swing.JOptionPane;
+import javax.swing.SwingWorker;
 
 /**
  *
  * @author raef
  */
 public class FrmLogin extends javax.swing.JFrame {
-    private final UserController userController = new UserController();
+    private final AuthApiClient authApiClient = new AuthApiClient();
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FrmLogin.class.getName());
 
     /**
@@ -21,6 +23,15 @@ public class FrmLogin extends javax.swing.JFrame {
      */
     public FrmLogin() {
         initComponents();
+        setLocationRelativeTo(null);
+
+        lblPass.setText("Contraseña:");
+        btnLogin.setText("INICIAR SESIÓN");
+        lblStoreStatus.setText(
+                "Eurotoldo v0.9.2 · MongoDB"
+        );
+
+        getRootPane().setDefaultButton(btnLogin);
     }
 
     /**
@@ -156,22 +167,109 @@ public class FrmLogin extends javax.swing.JFrame {
     }//GEN-LAST:event_txtPasswordActionPerformed
 
     private void btnLoginActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLoginActionPerformed
-        String user = txtUsername.getText().trim();
-        String pass = new String(txtPassword.getPassword()).trim();
 
-        if (user.isEmpty() || pass.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Ingrese usuario y contrasena.", "Campos requeridos", JOptionPane.WARNING_MESSAGE);
+        String username
+                = txtUsername.getText().trim();
+
+        char[] password
+                = txtPassword.getPassword();
+
+        if (username.isEmpty()
+                || password.length == 0) {
+
+            java.util.Arrays.fill(
+                    password,
+                    '\0'
+            );
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Ingrese el usuario y la contraseña.",
+                    "Campos requeridos",
+                    JOptionPane.WARNING_MESSAGE
+            );
+
             return;
         }
 
-        User logged = userController.login(user, pass);
-        if (logged == null) {
-            JOptionPane.showMessageDialog(this, "Credenciales incorrectas. Verifique sus datos.", "Acceso Denegado", JOptionPane.ERROR_MESSAGE);
-            return;
-        }
+        btnLogin.setEnabled(false);
+        btnLogin.setText("CONECTANDO...");
 
-        this.dispose();
-        new FrmAdminDashboard().setVisible(true);
+        lblStoreStatus.setText(
+                "Conectando con MongoDB..."
+        );
+
+        SwingWorker<UserSession, Void> worker
+                = new SwingWorker<>() {
+
+            @Override
+            protected UserSession doInBackground() {
+
+                return authApiClient.login(
+                        username,
+                        password
+                );
+            }
+
+            @Override
+            protected void done() {
+
+                try {
+                    UserSession session = get();
+
+                    txtPassword.setText("");
+
+                    if (session == null) {
+
+                        lblStoreStatus.setText(
+                                "No se pudo iniciar sesión."
+                        );
+
+                        JOptionPane.showMessageDialog(
+                                FrmLogin.this,
+                                authApiClient.getLastMessage(),
+                                "Acceso denegado",
+                                JOptionPane.ERROR_MESSAGE
+                        );
+
+                        return;
+                    }
+
+                    SessionManager.startSession(session);
+
+                    dispose();
+
+                    FrmAdminDashboard dashboard
+                            = new FrmAdminDashboard();
+
+                    dashboard.setLocationRelativeTo(null);
+                    dashboard.setVisible(true);
+
+                } catch (Exception exception) {
+
+                    lblStoreStatus.setText(
+                            "Error de autenticación."
+                    );
+
+                    JOptionPane.showMessageDialog(
+                            FrmLogin.this,
+                            "No se pudo completar "
+                            + "el inicio de sesión.",
+                            "Error",
+                            JOptionPane.ERROR_MESSAGE
+                    );
+
+                } finally {
+
+                    btnLogin.setEnabled(true);
+                    btnLogin.setText(
+                            "INICIAR SESIÓN"
+                    );
+                }
+            }
+        };
+
+        worker.execute();
     }//GEN-LAST:event_btnLoginActionPerformed
 
     /**
@@ -212,3 +310,5 @@ public class FrmLogin extends javax.swing.JFrame {
     private javax.swing.JTextField txtUsername;
     // End of variables declaration//GEN-END:variables
 }
+
+
