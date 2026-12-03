@@ -55,6 +55,20 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
     public FrmAdminDashboard() {
         initComponents();
         setLocationRelativeTo(null);
+
+        configureSessionHeader();
+        configureInterfaceTexts();
+        configureMainMenu();
+        hideTabHeaders();
+
+        setTitle(
+                "Eurotoldo - Sistema de Gestión de Eventos"
+        );
+
+        setExtendedState(
+                javax.swing.JFrame.MAXIMIZED_BOTH
+        );
+
         loadInitialData();
     }
 
@@ -1876,6 +1890,396 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
+    private void configureSessionHeader() {
+
+        ec.edu.espe.eurotoldo.model.UserSession session
+                = ec.edu.espe.eurotoldo.controller
+                        .SessionManager
+                        .getCurrentSession();
+
+        if (session == null) {
+
+            lblWelcome.setText(
+                    "EUROTOLDO | Sesión no identificada"
+            );
+
+            return;
+        }
+
+        lblWelcome.setText(
+                "Bienvenido, "
+                + session.getFullName()
+                + "  |  Rol: "
+                + session.getRoleDisplayName()
+        );
+    }
+
+    private void configureInterfaceTexts() {
+
+        btnLogout.setText("Cerrar sesión");
+
+        btnAddPromo1.setText(
+                "Marcar retiro completado"
+        );
+
+        btnAddPromo2.setText(
+                "Marcar montaje completado"
+        );
+
+        btnAddPromo6.setText("Eliminar");
+        btnAddPromo12.setText("Eliminar");
+        btnAddPromo19.setText("Eliminar");
+        btnAddPromo23.setText("Eliminar");
+        btnAddPromo27.setText("Eliminar");
+        btnAddPromo32.setText("Eliminar");
+        btnAddPromo36.setText("Eliminar");
+    }
+
+    private void configureMainMenu() {
+
+        javax.swing.JMenuBar menuBar
+                = new javax.swing.JMenuBar();
+
+        menuBar.setBackground(
+                new java.awt.Color(
+                        234,
+                        241,
+                        248
+                )
+        );
+
+        menuBar.setPreferredSize(
+                new java.awt.Dimension(
+                        0,
+                        38
+                )
+        );
+
+        menuBar.setBorder(
+                javax.swing.BorderFactory
+                        .createMatteBorder(
+                                0,
+                                0,
+                                1,
+                                0,
+                                new java.awt.Color(
+                                        180,
+                                        195,
+                                        210
+                                )
+                        )
+        );
+
+        javax.swing.JMenu systemMenu
+                = createMenu("Sistema");
+
+        systemMenu.add(
+                createMenuItem(
+                        "Inicio",
+                        () -> showModule(
+                                0,
+                                "Eventos"
+                        )
+                )
+        );
+
+        systemMenu.addSeparator();
+
+        systemMenu.add(
+                createMenuItem(
+                        "Cerrar sesión",
+                        () -> btnLogout.doClick()
+                )
+        );
+
+        systemMenu.add(
+                createMenuItem(
+                        "Salir",
+                        () -> System.exit(0)
+                )
+        );
+
+        javax.swing.JMenu managementMenu
+                = createMenu("Gestión");
+
+        managementMenu.add(
+                createMenuItem(
+                        "Clientes",
+                        () -> showModule(
+                                3,
+                                "Clientes"
+                        )
+                )
+        );
+
+        managementMenu.add(
+                createMenuItem(
+                        "Eventos",
+                        () -> showModule(
+                                0,
+                                "Eventos"
+                        )
+                )
+        );
+
+        managementMenu.add(
+                createMenuItem(
+                        "Equipos",
+                        () -> showModule(
+                                1,
+                                "Equipos"
+                        )
+                )
+        );
+
+        managementMenu.add(
+                createMenuItem(
+                        "Categorías",
+                        () -> showModule(
+                                2,
+                                "Categorías"
+                        )
+                )
+        );
+
+        javax.swing.JMenu operationsMenu
+                = createMenu("Operaciones");
+
+        operationsMenu.add(
+                createMenuItem(
+                        "Cotizaciones",
+                        () -> showModule(
+                                4,
+                                "Cotizaciones"
+                        )
+                )
+        );
+
+        operationsMenu.add(
+                createMenuItem(
+                        "Reservas",
+                        () -> showModule(
+                                5,
+                                "Reservas"
+                        )
+                )
+        );
+
+        operationsMenu.add(
+                createMenuItem(
+                        "Pagos",
+                        () -> showModule(
+                                6,
+                                "Pagos"
+                        )
+                )
+        );
+
+        javax.swing.JMenu reportsMenu
+                = createMenu("Reportes");
+
+        reportsMenu.add(
+                createMenuItem(
+                        "Reportes generales",
+                        () -> showModule(
+                                7,
+                                "Reportes"
+                        )
+                )
+        );
+
+        menuBar.add(systemMenu);
+        menuBar.add(managementMenu);
+        menuBar.add(operationsMenu);
+        menuBar.add(reportsMenu);
+
+        if (ec.edu.espe.eurotoldo.controller
+                .SessionManager.isManager()) {
+
+            javax.swing.JMenu administrationMenu
+                    = createMenu(
+                            "Administración"
+                    );
+
+            javax.swing.JMenuItem usersItem
+                    = createMenuItem(
+                            "Usuarios",
+                            null
+                    );
+
+            usersItem.setEnabled(false);
+
+            usersItem.setToolTipText(
+                    "Módulo de usuarios en preparación"
+            );
+
+            administrationMenu.add(usersItem);
+
+            administrationMenu.add(
+                    createMenuItem(
+                            "Información de la sesión",
+                            this::showSessionInformation
+                    )
+            );
+
+            menuBar.add(administrationMenu);
+        }
+
+        javax.swing.JMenu helpMenu
+                = createMenu("Ayuda");
+
+        helpMenu.add(
+                createMenuItem(
+                        "Acerca de Eurotoldo",
+                        this::showAboutInformation
+                )
+        );
+
+        menuBar.add(helpMenu);
+
+        setJMenuBar(menuBar);
+        revalidate();
+        repaint();
+    }
+
+    private javax.swing.JMenu createMenu(
+            String text) {
+
+        javax.swing.JMenu menu
+                = new javax.swing.JMenu(text);
+
+        menu.setFont(
+                new java.awt.Font(
+                        "Segoe UI",
+                        java.awt.Font.BOLD,
+                        13
+                )
+        );
+
+        menu.setForeground(
+                new java.awt.Color(
+                        11,
+                        55,
+                        103
+                )
+        );
+
+        return menu;
+    }
+
+    private javax.swing.JMenuItem createMenuItem(
+            String text,
+            Runnable action) {
+
+        javax.swing.JMenuItem item
+                = new javax.swing.JMenuItem(text);
+
+        item.setFont(
+                new java.awt.Font(
+                        "Segoe UI",
+                        java.awt.Font.PLAIN,
+                        13
+                )
+        );
+
+        if (action != null) {
+
+            item.addActionListener(
+                    event -> action.run()
+            );
+        }
+
+        return item;
+    }
+
+    private void showModule(
+            int index,
+            String moduleName) {
+
+        if (index < 0
+                || index >= tabMain.getTabCount()) {
+
+            return;
+        }
+
+        tabMain.setSelectedIndex(index);
+
+        setTitle(
+                "Eurotoldo - "
+                + moduleName
+        );
+    }
+
+    private void hideTabHeaders() {
+
+        tabMain.setUI(
+                new javax.swing.plaf.basic
+                        .BasicTabbedPaneUI() {
+
+            @Override
+            protected int calculateTabAreaHeight(
+                    int tabPlacement,
+                    int horizontalRunCount,
+                    int maximumTabHeight) {
+
+                return 0;
+            }
+
+            @Override
+            protected void paintTabArea(
+                    java.awt.Graphics graphics,
+                    int tabPlacement,
+                    int selectedIndex) {
+            }
+        });
+
+        tabMain.setFocusable(false);
+
+        tabMain.setBorder(
+                javax.swing.BorderFactory
+                        .createEmptyBorder()
+        );
+    }
+
+    private void showSessionInformation() {
+
+        ec.edu.espe.eurotoldo.model.UserSession session
+                = ec.edu.espe.eurotoldo.controller
+                        .SessionManager
+                        .getCurrentSession();
+
+        if (session == null) {
+            return;
+        }
+
+        javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "Usuario: "
+                + session.getUsername()
+                + "\nNombre: "
+                + session.getFullName()
+                + "\nRol: "
+                + session.getRoleDisplayName(),
+                "Información de la sesión",
+                javax.swing.JOptionPane
+                        .INFORMATION_MESSAGE
+        );
+    }
+
+    private void showAboutInformation() {
+
+        javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "EUROTOLDO\n"
+                + "Sistema de Gestión de Eventos\n"
+                + "Versión 0.9.2\n\n"
+                + "Universidad de las Fuerzas "
+                + "Armadas ESPE",
+                "Acerca de Eurotoldo",
+                javax.swing.JOptionPane
+                        .INFORMATION_MESSAGE
+        );
+    }
     private void loadInitialData() {
         try {
             eventController.loadEvents();
@@ -2168,6 +2572,8 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
     }
 
     private void btnLogoutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLogoutActionPerformed
+        ec.edu.espe.eurotoldo.controller.SessionManager.closeSession();
+
         eventController.saveEvents();
         equipmentController.saveEquipment();
         customerController.saveCustomers();
@@ -2656,7 +3062,7 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         /* Set the Nimbus look and feel */
         //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
         /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
+         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html
          */
         try {
             for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
