@@ -71,6 +71,7 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
 
         configureCustomerTable();
         configureReservationView();
+        configureReportsView();
         loadInitialData();
     }
 
@@ -2942,6 +2943,54 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         }
     }
 
+
+    private void configureReportsView() {
+
+        jLabel64.setText(
+                "Reporte general de Eurotoldo"
+        );
+
+        btnAddPromo40.setText(
+                "Exportar / Imprimir"
+        );
+
+        btnAddPromo39.setText(
+                "Limpiar tabla"
+        );
+
+        btnAddPromo38.setText(
+                "Volver al inicio"
+        );
+
+        jComboBox6.setModel(
+                new javax.swing
+                        .DefaultComboBoxModel<>(
+                                new String[]{
+                                    "CSV",
+                                    "PDF / Impresión"
+                                }
+                        )
+        );
+
+        tblProducts10.setDefaultEditor(
+                Object.class,
+                null
+        );
+
+        tblProducts10.setAutoCreateRowSorter(
+                true
+        );
+
+        tblProducts10.setSelectionMode(
+                javax.swing.ListSelectionModel
+                        .SINGLE_SELECTION
+        );
+
+        tblProducts10.setFillsViewportHeight(
+                true
+        );
+    }
+
     private void loadInitialData() {
         try {
             eventController.loadEvents();
@@ -3204,32 +3253,210 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
     }
 
     private void exportCurrentReport() {
-        if (!"CSV".equals(String.valueOf(jComboBox6.getSelectedItem()))) {
-            JOptionPane.showMessageDialog(this, "Por ahora la salida conectada es CSV. PDF y Excel quedan como opcion visual.", "Formato no disponible", JOptionPane.INFORMATION_MESSAGE);
+
+        String outputFormat = String.valueOf(
+                jComboBox6.getSelectedItem()
+        );
+
+        if (outputFormat.startsWith("PDF")) {
+            printCurrentReport();
             return;
         }
-        JFileChooser chooser = new JFileChooser();
-        chooser.setSelectedFile(new File("reporte-eurotoldo.csv"));
-        if (chooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) {
+
+        exportCurrentReportToCsv();
+    }
+
+    private void exportCurrentReportToCsv() {
+
+        if (tblProducts10.getRowCount() == 0) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "No existen datos para exportar.",
+                    "Reporte vacío",
+                    JOptionPane.WARNING_MESSAGE
+            );
+
             return;
         }
-        try (PrintWriter writer = new PrintWriter(chooser.getSelectedFile(), "UTF-8")) {
-            DefaultTableModel model = (DefaultTableModel) tblProducts10.getModel();
-            for (int column = 0; column < model.getColumnCount(); column++) {
-                if (column > 0) writer.print(';');
-                writer.print(model.getColumnName(column));
-            }
-            writer.println();
-            for (int row = 0; row < model.getRowCount(); row++) {
-                for (int column = 0; column < model.getColumnCount(); column++) {
-                    if (column > 0) writer.print(';');
-                    writer.print(String.valueOf(model.getValueAt(row, column)).replace(";", ","));
+
+        String reportType = String.valueOf(
+                jComboBox9.getSelectedItem()
+        );
+
+        JFileChooser chooser
+                = new JFileChooser();
+
+        chooser.setDialogTitle(
+                "Guardar reporte CSV"
+        );
+
+        chooser.setSelectedFile(
+                new File(
+                        "Reporte_"
+                        + reportType
+                        + "_Eurotoldo.csv"
+                )
+        );
+
+        if (chooser.showSaveDialog(this)
+                != JFileChooser.APPROVE_OPTION) {
+
+            return;
+        }
+
+        File selectedFile
+                = chooser.getSelectedFile();
+
+        if (!selectedFile.getName()
+                .toLowerCase()
+                .endsWith(".csv")) {
+
+            selectedFile = new File(
+                    selectedFile.getParentFile(),
+                    selectedFile.getName()
+                    + ".csv"
+            );
+        }
+
+        try (PrintWriter writer
+                = new PrintWriter(
+                        selectedFile,
+                        "UTF-8"
+                )) {
+
+            javax.swing.table.TableModel model
+                    = tblProducts10.getModel();
+
+            for (int column = 0;
+                    column < model.getColumnCount();
+                    column++) {
+
+                if (column > 0) {
+                    writer.print(';');
                 }
+
+                writer.print(
+                        model.getColumnName(column)
+                );
+            }
+
+            writer.println();
+
+            for (int row = 0;
+                    row < model.getRowCount();
+                    row++) {
+
+                for (int column = 0;
+                        column < model.getColumnCount();
+                        column++) {
+
+                    if (column > 0) {
+                        writer.print(';');
+                    }
+
+                    writer.print(
+                            String.valueOf(
+                                    model.getValueAt(
+                                            row,
+                                            column
+                                    )
+                            ).replace(
+                                    ";",
+                                    ","
+                            )
+                    );
+                }
+
                 writer.println();
             }
-            showResult(true, "Reporte CSV exportado.", "No se pudo exportar el reporte.");
+
+            showResult(
+                    true,
+                    "Reporte CSV guardado en:\n"
+                    + selectedFile
+                            .getAbsolutePath(),
+                    ""
+            );
+
         } catch (Exception exception) {
-            showResult(false, "", "No se pudo exportar el reporte: " + exception.getMessage());
+
+            showResult(
+                    false,
+                    "",
+                    "No se pudo exportar "
+                    + "el reporte: "
+                    + exception.getMessage()
+            );
+        }
+    }
+
+    private void printCurrentReport() {
+
+        if (tblProducts10.getRowCount() == 0) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "No existen datos para imprimir.",
+                    "Reporte vacío",
+                    JOptionPane.WARNING_MESSAGE
+            );
+
+            return;
+        }
+
+        String reportType = String.valueOf(
+                jComboBox9.getSelectedItem()
+        );
+
+        java.text.MessageFormat header
+                = new java.text.MessageFormat(
+                        "EUROTOLDO - Reporte de "
+                        + reportType
+                );
+
+        java.text.MessageFormat footer
+                = new java.text.MessageFormat(
+                        "Página {0}"
+                );
+
+        try {
+            boolean printed
+                    = tblProducts10.print(
+                            JTable.PrintMode
+                                    .FIT_WIDTH,
+                            header,
+                            footer
+                    );
+
+            if (printed) {
+                showResult(
+                        true,
+                        "Reporte procesado "
+                        + "correctamente.",
+                        ""
+                );
+
+            } else {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "La impresión fue cancelada.",
+                        "Impresión cancelada",
+                        JOptionPane
+                                .INFORMATION_MESSAGE
+                );
+            }
+
+        } catch (java.awt.print
+                .PrinterException exception) {
+
+            showResult(
+                    false,
+                    "",
+                    "No se pudo imprimir "
+                    + "el reporte: "
+                    + exception.getMessage()
+            );
         }
     }
 
