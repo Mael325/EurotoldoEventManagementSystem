@@ -69,6 +69,7 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
                 javax.swing.JFrame.MAXIMIZED_BOTH
         );
 
+        configureCustomerTable();
         loadInitialData();
     }
 
@@ -2012,6 +2013,23 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
                 )
         );
 
+
+        managementMenu.addSeparator();
+
+        managementMenu.add(
+                createMenuItem(
+                        "Buscar cliente...",
+                        () -> searchCustomer()
+                )
+        );
+
+        managementMenu.add(
+                createMenuItem(
+                        "Recargar clientes",
+                        () -> reloadCustomers()
+                )
+        );
+
         managementMenu.add(
                 createMenuItem(
                         "Eventos",
@@ -2280,6 +2298,194 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
                         .INFORMATION_MESSAGE
         );
     }
+
+    private void configureCustomerTable() {
+
+        jLabel18.setText("Datos del cliente");
+
+        tblProducts5.setSelectionMode(
+                javax.swing.ListSelectionModel
+                        .SINGLE_SELECTION
+        );
+
+        tblProducts5.setAutoCreateRowSorter(true);
+
+        tblProducts5.setDefaultEditor(
+                Object.class,
+                null
+        );
+
+        tblProducts5.getSelectionModel()
+                .addListSelectionListener(
+                        event -> {
+
+                            if (!event.getValueIsAdjusting()) {
+                                loadSelectedCustomer();
+                            }
+                        }
+                );
+    }
+
+    private void loadSelectedCustomer() {
+
+        int viewRow = tblProducts5.getSelectedRow();
+
+        if (viewRow < 0) {
+            return;
+        }
+
+        int modelRow = tblProducts5
+                .convertRowIndexToModel(viewRow);
+
+        javax.swing.table.TableModel model
+                = tblProducts5.getModel();
+
+        jTextField14.setText(
+                String.valueOf(
+                        model.getValueAt(modelRow, 0)
+                )
+        );
+
+        jTextField15.setText(
+                String.valueOf(
+                        model.getValueAt(modelRow, 1)
+                )
+        );
+
+        jTextField16.setText(
+                String.valueOf(
+                        model.getValueAt(modelRow, 2)
+                )
+        );
+
+        jTextField17.setText(
+                String.valueOf(
+                        model.getValueAt(modelRow, 3)
+                )
+        );
+
+        jTextField18.setText(
+                String.valueOf(
+                        model.getValueAt(modelRow, 4)
+                )
+        );
+    }
+
+    private void clearCustomerForm() {
+
+        jTextField14.setText("");
+        jTextField15.setText("");
+        jTextField16.setText("");
+        jTextField17.setText("");
+        jTextField18.setText("");
+
+        tblProducts5.clearSelection();
+        jTextField14.requestFocusInWindow();
+    }
+
+    private void searchCustomer() {
+
+        showModule(
+                3,
+                "Clientes"
+        );
+
+        String criterion
+                = javax.swing.JOptionPane
+                        .showInputDialog(
+                                this,
+                                "Ingrese el ID o nombre "
+                                + "del cliente:",
+                                "Buscar cliente",
+                                javax.swing.JOptionPane
+                                        .QUESTION_MESSAGE
+                        );
+
+        if (criterion == null
+                || criterion.isBlank()) {
+
+            return;
+        }
+
+        String search = criterion
+                .trim()
+                .toLowerCase();
+
+        javax.swing.table.TableModel model
+                = tblProducts5.getModel();
+
+        for (int modelRow = 0;
+                modelRow < model.getRowCount();
+                modelRow++) {
+
+            String id = String.valueOf(
+                    model.getValueAt(modelRow, 0)
+            );
+
+            String name = String.valueOf(
+                    model.getValueAt(modelRow, 1)
+            ).toLowerCase();
+
+            if (id.equals(search)
+                    || name.contains(search)) {
+
+                int viewRow = tblProducts5
+                        .convertRowIndexToView(
+                                modelRow
+                        );
+
+                tblProducts5.setRowSelectionInterval(
+                        viewRow,
+                        viewRow
+                );
+
+                tblProducts5.scrollRectToVisible(
+                        tblProducts5.getCellRect(
+                                viewRow,
+                                0,
+                                true
+                        )
+                );
+
+                loadSelectedCustomer();
+                return;
+            }
+        }
+
+        javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "No se encontró un cliente "
+                + "con ese ID o nombre.",
+                "Cliente no encontrado",
+                javax.swing.JOptionPane
+                        .WARNING_MESSAGE
+        );
+    }
+
+    private void reloadCustomers() {
+
+        if (!customerController.loadCustomers()) {
+
+            showResult(
+                    false,
+                    "",
+                    "No se pudieron recargar "
+                    + "los clientes desde MongoDB."
+            );
+
+            return;
+        }
+
+        refreshCustomersTable();
+        clearCustomerForm();
+
+        showResult(
+                true,
+                "Clientes recargados correctamente.",
+                ""
+        );
+    }
+
     private void loadInitialData() {
         try {
             eventController.loadEvents();
@@ -2785,40 +2991,126 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
 
     private void btnAddPromo23ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo23ActionPerformed
         try {
-            showResult(customerController.removeCustomer(selectedId(tblProducts5, jTextField14)), "Cliente eliminado.", "No se pudo eliminar el cliente.");
-            refreshCustomersTable();
+            int customerId = selectedId(
+                    tblProducts5,
+                    jTextField14
+            );
+
+            int confirmation
+                    = javax.swing.JOptionPane
+                            .showConfirmDialog(
+                                    this,
+                                    "¿Está seguro de eliminar "
+                                    + "el cliente con ID "
+                                    + customerId + "?",
+                                    "Confirmar eliminación",
+                                    javax.swing.JOptionPane
+                                            .YES_NO_OPTION,
+                                    javax.swing.JOptionPane
+                                            .WARNING_MESSAGE
+                            );
+
+            if (confirmation
+                    != javax.swing.JOptionPane
+                            .YES_OPTION) {
+
+                return;
+            }
+
+            boolean removed
+                    = customerController
+                            .removeCustomer(customerId);
+
+            showResult(
+                    removed,
+                    "Cliente eliminado correctamente.",
+                    "No se pudo eliminar el cliente."
+            );
+
+            if (removed) {
+                refreshCustomersTable();
+                clearCustomerForm();
+            }
+
         } catch (RuntimeException exception) {
-            showResult(false, "", exception.getMessage());
+            showResult(
+                    false,
+                    "",
+                    exception.getMessage()
+            );
         }
     }//GEN-LAST:event_btnAddPromo23ActionPerformed
 
     private void btnAddPromo22ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo22ActionPerformed
         try {
-            Customer customer = new Customer(readInt(jTextField14, "ID"), jTextField15.getText().trim(), jTextField16.getText().trim(), jTextField17.getText().trim(), jTextField18.getText().trim());
-            showResult(customerController.updateCustomer(customer), "Cliente actualizado.", "No se pudo actualizar el cliente.");
-            refreshCustomersTable();
+            Customer customer = new Customer(
+                    readInt(jTextField14, "ID"),
+                    jTextField15.getText().trim(),
+                    jTextField16.getText().trim(),
+                    jTextField17.getText().trim(),
+                    jTextField18.getText().trim()
+            );
+
+            boolean updated
+                    = customerController
+                            .updateCustomer(customer);
+
+            showResult(
+                    updated,
+                    "Cliente actualizado correctamente.",
+                    "No se pudo actualizar el cliente."
+            );
+
+            if (updated) {
+                refreshCustomersTable();
+                clearCustomerForm();
+            }
+
         } catch (RuntimeException exception) {
-            showResult(false, "", exception.getMessage());
+            showResult(
+                    false,
+                    "",
+                    exception.getMessage()
+            );
         }
     }//GEN-LAST:event_btnAddPromo22ActionPerformed
 
     private void btnAddPromo21ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo21ActionPerformed
         try {
-            Customer customer = new Customer(readInt(jTextField14, "ID"), jTextField15.getText().trim(), jTextField16.getText().trim(), jTextField17.getText().trim(), jTextField18.getText().trim());
-            showResult(customerController.addCustomer(customer), "Cliente guardado.", "No se pudo guardar el cliente.");
-            refreshCustomersTable();
+            Customer customer = new Customer(
+                    readInt(jTextField14, "ID"),
+                    jTextField15.getText().trim(),
+                    jTextField16.getText().trim(),
+                    jTextField17.getText().trim(),
+                    jTextField18.getText().trim()
+            );
+
+            boolean saved
+                    = customerController
+                            .addCustomer(customer);
+
+            showResult(
+                    saved,
+                    "Cliente guardado correctamente.",
+                    "No se pudo guardar el cliente."
+            );
+
+            if (saved) {
+                refreshCustomersTable();
+                clearCustomerForm();
+            }
+
         } catch (RuntimeException exception) {
-            showResult(false, "", exception.getMessage());
+            showResult(
+                    false,
+                    "",
+                    exception.getMessage()
+            );
         }
     }//GEN-LAST:event_btnAddPromo21ActionPerformed
 
     private void btnAddPromo20ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo20ActionPerformed
-        jTextField14.setText("");
-        jTextField15.setText("");
-        jTextField16.setText("");
-        jTextField17.setText("");
-        jTextField18.setText("");
-        tblProducts5.clearSelection();
+        clearCustomerForm();
     }//GEN-LAST:event_btnAddPromo20ActionPerformed
 
     private void btnAddPromo15ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo15ActionPerformed
