@@ -70,6 +70,7 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         );
 
         configureCustomerTable();
+        configureReservationView();
         loadInitialData();
     }
 
@@ -2486,6 +2487,461 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         );
     }
 
+
+    private void configureReservationView() {
+
+        jLabel35.setText("Datos de la reserva");
+
+        jLabel44.setText(
+                "Equipos incluidos en la reserva"
+        );
+
+        btnAddPromo29.setText(
+                "Verificar disponibilidad y crear"
+        );
+
+        tblProducts7.setDefaultEditor(
+                Object.class,
+                null
+        );
+
+        tblProducts8.setDefaultEditor(
+                Object.class,
+                null
+        );
+
+        tblProducts7.setAutoCreateRowSorter(true);
+        tblProducts8.setAutoCreateRowSorter(true);
+
+        tblProducts8.setSelectionMode(
+                javax.swing.ListSelectionModel
+                        .SINGLE_SELECTION
+        );
+
+        jTextField26.setEditable(false);
+        jTextField28.setEditable(false);
+        jTextField31.setEditable(false);
+        jTextField32.setEditable(false);
+
+        jComboBox4.setEnabled(false);
+        jComboBox5.setEnabled(false);
+
+        tblProducts8.getSelectionModel()
+                .addListSelectionListener(
+                        event -> {
+
+                            if (!event.getValueIsAdjusting()) {
+                                loadSelectedReservation();
+                            }
+                        }
+                );
+    }
+
+    private void loadSelectedReservation() {
+
+        int viewRow = tblProducts8.getSelectedRow();
+
+        if (viewRow < 0) {
+            return;
+        }
+
+        int modelRow = tblProducts8
+                .convertRowIndexToModel(viewRow);
+
+        int reservationId = Integer.parseInt(
+                String.valueOf(
+                        tblProducts8.getModel()
+                                .getValueAt(
+                                        modelRow,
+                                        0
+                                )
+                )
+        );
+
+        Reservation reservation
+                = reservationController
+                        .findReservationById(
+                                reservationId
+                        );
+
+        showReservationDetails(reservation);
+    }
+
+    private void showReservationDetails(
+            Reservation reservation) {
+
+        if (reservation == null) {
+            return;
+        }
+
+        jTextField26.setText(
+                String.valueOf(reservation.getId())
+        );
+
+        jTextField27.setText(
+                String.valueOf(reservation.getId())
+        );
+
+        jTextField28.setText(
+                reservation.getCustomer().getName()
+        );
+
+        selectReservationEvent(
+                reservation.getEvent().getId()
+        );
+
+        selectReservationStatus(
+                reservation.getStatus()
+        );
+
+        jTextField31.setText(
+                formatDate(
+                        reservation.getReservationDate()
+                )
+        );
+
+        jTextField32.setText(
+                String.format(
+                        java.util.Locale.US,
+                        "%.2f",
+                        reservation.getTotalAmount()
+                )
+        );
+
+        refreshReservationAssignments(
+                reservation
+        );
+    }
+
+    private void selectReservationEvent(
+            int eventId) {
+
+        String prefix = eventId + " - ";
+
+        for (int index = 0;
+                index < jComboBox4.getItemCount();
+                index++) {
+
+            String item = jComboBox4
+                    .getItemAt(index);
+
+            if (item != null
+                    && item.startsWith(prefix)) {
+
+                jComboBox4.setSelectedIndex(index);
+                return;
+            }
+        }
+    }
+
+    private void selectReservationStatus(
+            String status) {
+
+        if (Reservation.CONFIRMED.equals(status)) {
+            jComboBox5.setSelectedItem(
+                    "Confirmada"
+            );
+
+        } else if (Reservation.CANCELLED
+                .equals(status)) {
+
+            jComboBox5.setSelectedItem(
+                    "Cancelada"
+            );
+
+        } else if (Reservation.COMPLETED
+                .equals(status)) {
+
+            jComboBox5.setSelectedItem(
+                    "Completada"
+            );
+
+        } else {
+            jComboBox5.setSelectedItem(
+                    "Pendiente"
+            );
+        }
+    }
+
+    private void refreshReservationAssignments(
+            Reservation reservation) {
+
+        DefaultTableModel model
+                = (DefaultTableModel)
+                        tblProducts7.getModel();
+
+        model.setRowCount(0);
+
+        if (reservation == null) {
+            return;
+        }
+
+        int rentalDays
+                = reservation.calculateRentalDays();
+
+        for (Assignment assignment
+                : reservation.getAssignments()) {
+
+            model.addRow(
+                    new Object[]{
+                        assignment.getId(),
+                        assignment.getEquipment()
+                                .getName(),
+                        assignment.getQuantity(),
+                        assignment.getEquipment()
+                                .getRentalPrice(),
+                        assignment.calculateSubtotal(
+                                rentalDays
+                        )
+                    }
+            );
+        }
+    }
+
+    private boolean confirmReservationCreation(
+            int quoteId) {
+
+        if (reservationController
+                .findReservationById(quoteId)
+                != null) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Ya existe una reserva "
+                    + "para la cotización "
+                    + quoteId + ".",
+                    "Reserva existente",
+                    JOptionPane.WARNING_MESSAGE
+            );
+
+            return false;
+        }
+
+        Quote quote = quoteController
+                .findQuoteById(quoteId);
+
+        if (quote == null) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "No existe la cotización "
+                    + quoteId + ".",
+                    "Cotización no encontrada",
+                    JOptionPane.WARNING_MESSAGE
+            );
+
+            return false;
+        }
+
+        if (!quote.isApproved()) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "La cotización debe estar "
+                    + "aprobada antes de crear "
+                    + "la reserva.",
+                    "Cotización pendiente",
+                    JOptionPane.WARNING_MESSAGE
+            );
+
+            return false;
+        }
+
+        if (quote.getAssignments() == null
+                || quote.getAssignments().isEmpty()) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "La cotización no contiene "
+                    + "equipos.",
+                    "Cotización sin equipos",
+                    JOptionPane.WARNING_MESSAGE
+            );
+
+            return false;
+        }
+
+        StringBuilder summary
+                = new StringBuilder();
+
+        summary.append(
+                "Cliente: "
+        ).append(
+                quote.getCustomer().getName()
+        ).append(
+                "\nEvento: "
+        ).append(
+                quote.getEvent().getName()
+        ).append(
+                "\nFechas: "
+        ).append(
+                formatDate(
+                        quote.getEvent()
+                                .getStartDate()
+                )
+        ).append(
+                " al "
+        ).append(
+                formatDate(
+                        quote.getEvent()
+                                .getEndDate()
+                )
+        ).append(
+                "\nDías de alquiler: "
+        ).append(
+                quote.calculateRentalDays()
+        ).append(
+                "\n\nDisponibilidad de equipos:\n"
+        );
+
+        boolean allAvailable = true;
+
+        for (Assignment assignment
+                : quote.getAssignments()) {
+
+            int equipmentId
+                    = assignment.getEquipment()
+                            .getId();
+
+            Equipment equipment
+                    = equipmentController
+                            .findEquipmentById(
+                                    equipmentId
+                            );
+
+            int reservedQuantity
+                    = reservationController
+                            .getReservedQuantity(
+                                    equipmentId,
+                                    quote.getEvent()
+                            );
+
+            int availableQuantity = 0;
+
+            if (equipment != null) {
+                availableQuantity = Math.max(
+                        0,
+                        equipment.getTotalQuantity()
+                        - reservedQuantity
+                );
+            }
+
+            boolean available
+                    = reservationController
+                            .isEquipmentAvailableForEvent(
+                                    equipmentId,
+                                    assignment.getQuantity(),
+                                    quote.getEvent()
+                            );
+
+            allAvailable
+                    = allAvailable && available;
+
+            summary.append(
+                    "• "
+            ).append(
+                    assignment.getEquipment()
+                            .getName()
+            ).append(
+                    ": solicitados "
+            ).append(
+                    assignment.getQuantity()
+            ).append(
+                    ", disponibles "
+            ).append(
+                    availableQuantity
+            ).append(
+                    available
+                    ? " [DISPONIBLE]"
+                    : " [NO DISPONIBLE]"
+            ).append(
+                    "\n"
+            );
+        }
+
+        summary.append(
+                "\nTotal de la reserva: $"
+        ).append(
+                String.format(
+                        java.util.Locale.US,
+                        "%.2f",
+                        quote.calculateTotal()
+                )
+        );
+
+        if (!allAvailable) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    summary.toString(),
+                    "Equipos no disponibles",
+                    JOptionPane.WARNING_MESSAGE
+            );
+
+            return false;
+        }
+
+        int confirmation
+                = JOptionPane.showConfirmDialog(
+                        this,
+                        summary
+                        + "\n\n¿Desea crear "
+                        + "la reserva?",
+                        "Verificación de disponibilidad",
+                        JOptionPane.YES_NO_OPTION,
+                        JOptionPane
+                                .INFORMATION_MESSAGE
+                );
+
+        return confirmation
+                == JOptionPane.YES_OPTION;
+    }
+
+    private void selectReservationRowById(
+            int reservationId) {
+
+        javax.swing.table.TableModel model
+                = tblProducts8.getModel();
+
+        for (int modelRow = 0;
+                modelRow < model.getRowCount();
+                modelRow++) {
+
+            int currentId = Integer.parseInt(
+                    String.valueOf(
+                            model.getValueAt(
+                                    modelRow,
+                                    0
+                            )
+                    )
+            );
+
+            if (currentId == reservationId) {
+
+                int viewRow = tblProducts8
+                        .convertRowIndexToView(
+                                modelRow
+                        );
+
+                tblProducts8
+                        .setRowSelectionInterval(
+                                viewRow,
+                                viewRow
+                        );
+
+                tblProducts8.scrollRectToVisible(
+                        tblProducts8.getCellRect(
+                                viewRow,
+                                0,
+                                true
+                        )
+                );
+
+                return;
+            }
+        }
+    }
+
     private void loadInitialData() {
         try {
             eventController.loadEvents();
@@ -3222,14 +3678,45 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
 
     private void btnAddPromo29ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo29ActionPerformed
         try {
-            int quoteId = readInt(jTextField27, "ID de cotizacion");
-            boolean created = reservationController.createReservationFromQuote(quoteId);
-            jTextField26.setText(String.valueOf(quoteId));
-            showResult(created, "Reserva creada desde la cotizacion.", "La cotizacion debe estar aprobada y tener equipos disponibles.");
+            int quoteId = readInt(
+                    jTextField27,
+                    "ID de cotización"
+            );
+
+            if (!confirmReservationCreation(
+                    quoteId)) {
+
+                return;
+            }
+
+            boolean created
+                    = reservationController
+                            .createReservationFromQuote(
+                                    quoteId
+                            );
+
+            showResult(
+                    created,
+                    "Reserva creada correctamente.",
+                    "No se pudo crear la reserva. "
+                    + "Verifique la disponibilidad."
+            );
+
             refreshReservationsTable();
             refreshReportTable();
+
+            if (created) {
+                selectReservationRowById(
+                        quoteId
+                );
+            }
+
         } catch (RuntimeException exception) {
-            showResult(false, "", exception.getMessage());
+            showResult(
+                    false,
+                    "",
+                    exception.getMessage()
+            );
         }
     }//GEN-LAST:event_btnAddPromo29ActionPerformed
 
