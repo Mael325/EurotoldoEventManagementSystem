@@ -1,4 +1,5 @@
 const COLLECTION_NAME = "events";
+const { getNextSequenceId } = require("../utils/idGenerator");
 
 function getEventsCollection(request) {
     return request.app.locals.database.collection(COLLECTION_NAME);

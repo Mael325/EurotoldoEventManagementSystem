@@ -1,3 +1,5 @@
+const { getNextSequenceId } = require("../utils/idGenerator");
+
 function getPaymentsCollection(request) {
     return request.app.locals.database.collection("payments");
 }

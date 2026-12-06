@@ -46,6 +46,14 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
     private final PaymentController paymentController = new PaymentController(reservationController);
     private final ArrayList<Category> categories = new ArrayList<>();
     private Quote selectedQuote;
+    private ec.edu.espe.eurotoldo.view.components.DateSelector eventStartDateSelector;
+    private ec.edu.espe.eurotoldo.view.components.DateSelector eventEndDateSelector;
+    private ec.edu.espe.eurotoldo.view.components.DateSelector quoteIssueDateSelector;
+    private ec.edu.espe.eurotoldo.view.components.DateSelector paymentDateSelector;
+    private javax.swing.JComboBox<ec.edu.espe.eurotoldo.model.options.CustomerOption> cmbQuoteCustomer;
+    private ec.edu.espe.eurotoldo.view.components.DateSelector reservationDateSelector;
+    private javax.swing.JComboBox<ec.edu.espe.eurotoldo.model.options.EventOption> cmbApprovedQuotes;
+    private javax.swing.JComboBox<ec.edu.espe.eurotoldo.model.options.EventOption> cmbPaymentReservation;
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FrmAdminDashboard.class.getName());
 
@@ -60,7 +68,8 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         configureInterfaceTexts();
         configureMainMenu();
         hideTabHeaders();
-
+        configureInteractiveForms();
+        
         setTitle(
                 "Eurotoldo - Sistema de Gestión de Eventos"
         );
@@ -2568,18 +2577,15 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         showReservationDetails(reservation);
     }
 
-    private void showReservationDetails(
-            Reservation reservation) {
+    private void showReservationDetails(Reservation reservation) {
 
         if (reservation == null) {
             return;
         }
 
+        reservationDateSelector.setLocalDate(reservation.getReservationDate());
+        
         jTextField26.setText(
-                String.valueOf(reservation.getId())
-        );
-
-        jTextField27.setText(
                 String.valueOf(reservation.getId())
         );
 
@@ -2593,12 +2599,6 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
 
         selectReservationStatus(
                 reservation.getStatus()
-        );
-
-        jTextField31.setText(
-                formatDate(
-                        reservation.getReservationDate()
-                )
         );
 
         jTextField32.setText(
@@ -3026,6 +3026,7 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         refreshPaymentsTable();
         refreshEventChoices();
         refreshReportTable();
+        refreshOptionCombos();
     }
 
     private void refreshEventsTable() {
@@ -3458,8 +3459,176 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
                     + exception.getMessage()
             );
         }
+        
+    }
+    private void replaceComponentInPanel(java.awt.Container parent, java.awt.Component oldComp, java.awt.Component newComp) {
+        if (parent == null || oldComp == null || newComp == null) {
+            return;
+        }
+        newComp.setBounds(oldComp.getBounds());
+        newComp.setPreferredSize(oldComp.getPreferredSize());
+        newComp.setMinimumSize(oldComp.getMinimumSize());
+        newComp.setMaximumSize(oldComp.getMaximumSize());
+        if (parent.getLayout() instanceof javax.swing.GroupLayout layout) {
+            layout.replace(oldComp, newComp);
+        } else {
+            int index = -1;
+            for (int i = 0; i < parent.getComponentCount(); i++) {
+                if (parent.getComponent(i) == oldComp) {
+                    index = i;
+                    break;
+                }
+            }
+            if (index >= 0) {
+                parent.remove(index);
+                parent.add(newComp, index);
+            }
+        }
+        parent.revalidate();
+        parent.repaint();
     }
 
+    private void configureInteractiveForms() {
+        eventStartDateSelector = new ec.edu.espe.eurotoldo.view.components.DateSelector();
+        eventEndDateSelector = new ec.edu.espe.eurotoldo.view.components.DateSelector();
+        replaceComponentInPanel(jPanel6, jTextField4, eventStartDateSelector);
+        replaceComponentInPanel(jPanel6, jTextField5, eventEndDateSelector);
+
+        eventEndDateSelector.setMinDate(eventStartDateSelector.getLocalDate());
+        eventStartDateSelector.addDateChangeListener(() ->
+                eventEndDateSelector.setMinDate(eventStartDateSelector.getLocalDate())
+        );
+
+        paymentDateSelector = new ec.edu.espe.eurotoldo.view.components.DateSelector();
+        replaceComponentInPanel(jPanel18, jTextField34, paymentDateSelector);
+        cmbPaymentReservation = new javax.swing.JComboBox<>();
+        replaceComponentInPanel(jPanel18, jTextField30, cmbPaymentReservation);
+
+        cmbQuoteCustomer = new javax.swing.JComboBox<>();
+        quoteIssueDateSelector = new ec.edu.espe.eurotoldo.view.components.DateSelector();
+        replaceComponentInPanel(jPanel14, jTextField20, cmbQuoteCustomer);
+        replaceComponentInPanel(jPanel14, jTextField21, quoteIssueDateSelector);
+        cmbApprovedQuotes = new javax.swing.JComboBox<>();
+        reservationDateSelector = new ec.edu.espe.eurotoldo.view.components.DateSelector();
+        replaceComponentInPanel(jPanel16, jTextField27, cmbApprovedQuotes);
+        replaceComponentInPanel(jPanel16, jTextField31, reservationDateSelector);
+
+        javax.swing.JTextField[] autoIdFields = {
+            jTextField1, jTextField6, jTextField11, jTextField14, jTextField19, jTextField26, jTextField29
+        };
+        for (javax.swing.JTextField field : autoIdFields) {
+            field.setEditable(false);
+            field.setEnabled(false);
+            field.setToolTipText("ID generado automáticamente por el sistema");
+        }
+
+        configureTabOrder(jPanel12, new java.awt.Component[]{
+            jTextField15, jTextField16, jTextField17, jTextField18, btnAddPromo21, btnAddPromo22, btnAddPromo23, btnAddPromo20
+        });
+        configureTabOrder(jPanel6, new java.awt.Component[]{
+            jTextField2, jComboBox1, jTextField3, eventStartDateSelector.getSpinner(), eventEndDateSelector.getSpinner(), btnAddPromo5, btnAddPromo7, btnAddPromo6, btnAddPromo3
+        });
+
+        updateCrudButtonsState(false, btnAddPromo5, btnAddPromo7, btnAddPromo6);
+        updateCrudButtonsState(false, btnAddPromo10, btnAddPromo11, btnAddPromo12);
+        updateCrudButtonsState(false, btnAddPromo21, btnAddPromo22, btnAddPromo23);
+
+        tblProducts2.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                updateCrudButtonsState(tblProducts2.getSelectedRow() >= 0, btnAddPromo5, btnAddPromo7, btnAddPromo6);
+            }
+        });
+        tblProducts3.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                updateCrudButtonsState(tblProducts3.getSelectedRow() >= 0, btnAddPromo10, btnAddPromo11, btnAddPromo12);
+            }
+        });
+        tblProducts5.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                updateCrudButtonsState(tblProducts5.getSelectedRow() >= 0, btnAddPromo21, btnAddPromo22, btnAddPromo23);
+            }
+        });
+
+        refreshOptionCombos();
+    }
+
+    private void updateCrudButtonsState(boolean hasSelection, javax.swing.JButton btnSave, javax.swing.JButton btnEdit, javax.swing.JButton btnDelete) {
+        btnSave.setEnabled(!hasSelection);
+        btnEdit.setEnabled(hasSelection);
+        btnDelete.setEnabled(hasSelection);
+    }
+
+    private void configureTabOrder(java.awt.Container container, java.awt.Component[] order) {
+        container.setFocusCycleRoot(true);
+        container.setFocusTraversalPolicy(new java.awt.FocusTraversalPolicy() {
+            @Override
+            public java.awt.Component getComponentAfter(java.awt.Container aContainer, java.awt.Component aComponent) {
+                for (int i = 0; i < order.length; i++) {
+                    if (order[i] == aComponent) {
+                        return order[(i + 1) % order.length];
+                    }
+                }
+                return order[0];
+            }
+
+            @Override
+            public java.awt.Component getComponentBefore(java.awt.Container aContainer, java.awt.Component aComponent) {
+                for (int i = 0; i < order.length; i++) {
+                    if (order[i] == aComponent) {
+                        return order[(i - 1 + order.length) % order.length];
+                    }
+                }
+                return order[0];
+            }
+
+            @Override
+            public java.awt.Component getFirstComponent(java.awt.Container aContainer) {
+                return order[0];
+            }
+
+            @Override
+            public java.awt.Component getLastComponent(java.awt.Container aContainer) {
+                return order[order.length - 1];
+            }
+
+            @Override
+            public java.awt.Component getDefaultComponent(java.awt.Container aContainer) {
+                return order[0];
+            }
+        });
+    }
+
+    private void refreshOptionCombos() {
+        if (cmbQuoteCustomer != null) {
+            DefaultComboBoxModel<ec.edu.espe.eurotoldo.model.options.CustomerOption> customerModel = new DefaultComboBoxModel<>();
+            for (Customer c : customerController.getCustomers()) {
+                customerModel.addElement(new ec.edu.espe.eurotoldo.model.options.CustomerOption(c.getId(), c.getName()));
+            }
+            cmbQuoteCustomer.setModel(customerModel);
+            if (cmbApprovedQuotes != null) {
+            DefaultComboBoxModel<ec.edu.espe.eurotoldo.model.options.EventOption> quoteModel = new DefaultComboBoxModel<>();
+            for (Quote q : quoteController.getQuotes()) {
+                if (q.isApproved()) {
+                    quoteModel.addElement(new ec.edu.espe.eurotoldo.model.options.EventOption(
+                            q.getId(), q.getCustomer().getName() + " - " + q.getEvent().getName()
+                    ));
+                }
+            }
+            cmbApprovedQuotes.setModel(quoteModel);
+            }
+        }
+        
+        if (cmbPaymentReservation != null) {
+            DefaultComboBoxModel<ec.edu.espe.eurotoldo.model.options.EventOption> resModel = new DefaultComboBoxModel<>();
+            for (Reservation r : reservationController.getReservations()) {
+                resModel.addElement(new ec.edu.espe.eurotoldo.model.options.EventOption(
+                        r.getId(), r.getCustomer().getName() + " - " + r.getEvent().getName()
+                ));
+            }
+            cmbPaymentReservation.setModel(resModel);
+        }
+    }
+    
     private void btnLogoutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLogoutActionPerformed
         ec.edu.espe.eurotoldo.controller.SessionManager.closeSession();
 
@@ -3497,8 +3666,9 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         jTextField1.setText("");
         jTextField2.setText("");
         jTextField3.setText("");
-        jTextField4.setText("");
-        jTextField5.setText("");
+        eventStartDateSelector.setLocalDate(LocalDate.now());
+        eventEndDateSelector.setLocalDate(LocalDate.now());
+        updateCrudButtonsState(false, btnAddPromo5, btnAddPromo7, btnAddPromo6);
         tblProducts2.clearSelection();
     }//GEN-LAST:event_btnAddPromo3ActionPerformed
 
@@ -3562,7 +3732,13 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
 
     private void btnAddPromo10ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo10ActionPerformed
         try {
-            int id = readInt(jTextField6, "ID del equipo");
+            int id = jTextField6.getText().trim().isEmpty()
+                    ? equipmentController.getEquipmentList().stream()
+                            .mapToInt(Equipment::getId)
+                            .max()
+                            .orElse(0) + 1
+                    : Integer.parseInt(jTextField6.getText().trim());
+
             String name = jTextField7.getText().trim();
             String categoryName = String.valueOf(jComboBox2.getSelectedItem());
             Category category = findCategoryByName(categoryName);
@@ -3572,8 +3748,14 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
             }
             Equipment equipment = new Equipment(id, name, category, readDouble(jTextField8, "Precio"), readInt(jTextField9, "Cantidad total"));
             equipment.setAvailableQuantity(readInt(jTextField10, "Cantidad disponible"));
-            showResult(equipmentController.addEquipment(equipment), "Equipo guardado.", "No se pudo guardar el equipo.");
-            refreshEquipmentTable();
+            boolean saved = equipmentController.addEquipment(equipment);
+            showResult(saved, "Equipo guardado.", "No se pudo guardar el equipo.");
+            if (saved) {
+                equipmentController.loadEquipment();
+                refreshEquipmentTable();
+                refreshOptionCombos();
+                btnAddPromo9ActionPerformed(evt);
+            }
         } catch (RuntimeException exception) {
             showResult(false, "", exception.getMessage());
         }
@@ -3665,7 +3847,7 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
     }//GEN-LAST:event_btnAddPromo19ActionPerformed
 
     private void jTextField11ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField11ActionPerformed
-        // TODO add your handling code here:
+
     }//GEN-LAST:event_jTextField11ActionPerformed
 
     private void jTextField14ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField14ActionPerformed
@@ -3760,17 +3942,20 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
 
     private void btnAddPromo21ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo21ActionPerformed
         try {
+            int nextId = customerController.getCustomers().stream()
+                    .mapToInt(Customer::getId)
+                    .max()
+                    .orElse(0) + 1;
+
             Customer customer = new Customer(
-                    readInt(jTextField14, "ID"),
+                    nextId,
                     jTextField15.getText().trim(),
                     jTextField16.getText().trim(),
                     jTextField17.getText().trim(),
                     jTextField18.getText().trim()
             );
 
-            boolean saved
-                    = customerController
-                            .addCustomer(customer);
+            boolean saved = customerController.addCustomer(customer);
 
             showResult(
                     saved,
@@ -3779,7 +3964,9 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
             );
 
             if (saved) {
+                customerController.loadCustomers();
                 refreshCustomersTable();
+                refreshOptionCombos();
                 clearCustomerForm();
             }
 
@@ -3802,20 +3989,45 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
                 showResult(false, "", "Primero guarde o seleccione una cotizacion.");
                 return;
             }
-            int row = tblProducts3.getSelectedRow();
-            if (row < 0) {
-                showResult(false, "", "Seleccione un equipo en la pestana Equipos.");
+
+            java.util.List<Equipment> equipments = equipmentController.getEquipmentList();
+            if (equipments.isEmpty()) {
+                showResult(false, "", "No hay equipos registrados.");
                 return;
             }
-            int equipmentId = Integer.parseInt(String.valueOf(tblProducts3.getValueAt(row, 0)));
-            int quantity = 1;
-            if (!jTextField10.getText().trim().isEmpty()) {
-                quantity = Math.max(1, readInt(jTextField10, "Cantidad"));
+
+            javax.swing.JComboBox<ec.edu.espe.eurotoldo.model.options.EquipmentOption> cmbEquip = new javax.swing.JComboBox<>();
+            for (Equipment eq : equipments) {
+                cmbEquip.addItem(new ec.edu.espe.eurotoldo.model.options.EquipmentOption(
+                        eq.getId(), eq.getName() + " (Disp: " + eq.getAvailableQuantity() + ")"
+                ));
             }
+            javax.swing.JSpinner spnQty = new javax.swing.JSpinner(new javax.swing.SpinnerNumberModel(1, 1, 1000, 1));
+
+            javax.swing.JPanel panel = new javax.swing.JPanel(new java.awt.GridLayout(2, 2, 8, 8));
+            panel.add(new javax.swing.JLabel("Equipo:"));
+            panel.add(cmbEquip);
+            panel.add(new javax.swing.JLabel("Cantidad:"));
+            panel.add(spnQty);
+
+            int option = javax.swing.JOptionPane.showConfirmDialog(
+                    this, panel, "Agregar equipo a la cotización " + selectedQuote.getId(),
+                    javax.swing.JOptionPane.OK_CANCEL_OPTION, javax.swing.JOptionPane.PLAIN_MESSAGE
+            );
+            if (option != javax.swing.JOptionPane.OK_OPTION) {
+                return;
+            }
+
+            ec.edu.espe.eurotoldo.model.options.EquipmentOption selectedEq =
+                    (ec.edu.espe.eurotoldo.model.options.EquipmentOption) cmbEquip.getSelectedItem();
+            int quantity = (Integer) spnQty.getValue();
             int assignmentId = selectedQuote.getAssignments().size() + 1;
-            showResult(quoteController.addAssignment(selectedQuote.getId(), assignmentId, equipmentId, quantity), "Equipo agregado a la cotizacion.", "No se pudo agregar el equipo. Verifique disponibilidad y cantidad.");
+
+            boolean added = quoteController.addAssignment(selectedQuote.getId(), assignmentId, selectedEq.getId(), quantity);
+            showResult(added, "Equipo agregado a la cotizacion.", "No se pudo agregar el equipo. Verifique disponibilidad.");
             selectedQuote = quoteController.findQuoteById(selectedQuote.getId());
             refreshQuoteAssignments();
+            refreshEquipmentTable();
         } catch (RuntimeException exception) {
             showResult(false, "", exception.getMessage());
         }
@@ -3825,7 +4037,7 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         selectedQuote = null;
         jTextField19.setText("");
         jTextField20.setText("");
-        jTextField21.setText("");
+        quoteIssueDateSelector.setLocalDate(LocalDate.now());
         jTextField23.setText("");
         jTextField24.setText("");
         jTextField25.setText("");
@@ -3833,17 +4045,32 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
     }//GEN-LAST:event_btnAddPromo24ActionPerformed
 
     private void btnAddPromo25ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo25ActionPerformed
-        try {
-            int quoteId = readInt(jTextField19, "ID de cotizacion");
-            int customerId = readInt(jTextField20, "ID del cliente");
+       try {
+            int quoteId = quoteController.getQuotes().stream()
+                    .mapToInt(Quote::getId)
+                    .max()
+                    .orElse(0) + 1;
+
+            ec.edu.espe.eurotoldo.model.options.CustomerOption selectedCust =
+                    (ec.edu.espe.eurotoldo.model.options.CustomerOption) cmbQuoteCustomer.getSelectedItem();
+            if (selectedCust == null) {
+                showResult(false, "", "Seleccione un cliente de la lista.");
+                return;
+            }
+            int customerId = selectedCust.getId();
+
             Event event = eventFromQuoteSelection(jComboBox3);
             if (event == null) {
                 showResult(false, "", "Seleccione un evento valido.");
                 return;
             }
             boolean saved = quoteController.createQuote(quoteId, customerId, event.getId());
-            selectedQuote = quoteController.findQuoteById(quoteId);
-            showResult(saved, "Cotizacion guardada.", "No se pudo guardar la cotizacion. Verifique cliente, evento e ID.");
+            if (saved) {
+                quoteController.loadQuotes();
+                selectedQuote = quoteController.findQuoteById(quoteId);
+                jTextField19.setText(String.valueOf(quoteId));
+            }
+            showResult(saved, "Cotizacion guardada con ID " + quoteId + ".", "No se pudo guardar la cotizacion. Verifique cliente y evento.");
             refreshQuoteAssignments();
             refreshReportTable();
         } catch (RuntimeException exception) {
@@ -3857,6 +4084,7 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
             showResult(quoteController.approveQuote(id), "Cotizacion aprobada.", "Agregue equipos y verifique el total antes de aprobar.");
             selectedQuote = quoteController.findQuoteById(id);
             refreshQuoteAssignments();
+            refreshOptionCombos();
             refreshReportTable();
         } catch (RuntimeException exception) {
             showResult(false, "", exception.getMessage());
@@ -3931,6 +4159,7 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
 
             refreshReservationsTable();
             refreshReportTable();
+            refreshOptionCombos();
 
             if (created) {
                 selectReservationRowById(
@@ -3983,17 +4212,30 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
 
     private void btnAddPromo34ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo34ActionPerformed
         jTextField29.setText("");
-        jTextField30.setText("");
+        if (cmbPaymentReservation.getItemCount() > 0) {
+            cmbPaymentReservation.setSelectedIndex(0);
+        }
+        paymentDateSelector.setLocalDate(LocalDate.now());
         jTextField33.setText("");
-        jTextField34.setText("");
         jTextField38.setText("");
         tblProducts9.clearSelection();
     }//GEN-LAST:event_btnAddPromo34ActionPerformed
 
     private void btnAddPromo35ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo35ActionPerformed
-        try {
-            int paymentId = readInt(jTextField29, "ID del pago");
-            int reservationId = readInt(jTextField30, "ID de reserva");
+      try {
+            int paymentId = paymentController.getPayments().stream()
+                    .mapToInt(Payment::getId)
+                    .max()
+                    .orElse(0) + 1;
+
+            ec.edu.espe.eurotoldo.model.options.EventOption selectedRes =
+                    (ec.edu.espe.eurotoldo.model.options.EventOption) cmbPaymentReservation.getSelectedItem();
+            if (selectedRes == null) {
+                showResult(false, "", "Seleccione una reserva de la lista.");
+                return;
+            }
+            int reservationId = selectedRes.getId();
+            
             double amount = readDouble(jTextField33, "Monto");
             boolean saved;
             if ("Transferencia".equals(String.valueOf(jComboBox8.getSelectedItem()))) {
@@ -4002,9 +4244,13 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
                 String receivedBy = jTextField38.getText().trim().isEmpty() ? "Administrador" : jTextField38.getText().trim();
                 saved = paymentController.addCashPayment(paymentId, reservationId, amount, receivedBy);
             }
-            showResult(saved, "Pago registrado.", "No se pudo registrar el pago. Verifique reserva, monto e ID.");
-            refreshPaymentsTable();
-            refreshReportTable();
+            showResult(saved, "Pago registrado con ID " + paymentId + ".", "No se pudo registrar el pago. Verifique reserva y monto.");
+            if (saved) {
+                paymentController.loadPayments();
+                refreshPaymentsTable();
+                refreshReportTable();
+                btnAddPromo34ActionPerformed(evt);
+            }
         } catch (RuntimeException exception) {
             showResult(false, "", exception.getMessage());
         }
@@ -4022,7 +4268,14 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
 
     private void btnAddPromo37ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo37ActionPerformed
         try {
-            int reservationId = readInt(jTextField30, "ID de reserva");
+            ec.edu.espe.eurotoldo.model.options.EventOption selectedRes =
+                    (ec.edu.espe.eurotoldo.model.options.EventOption) cmbPaymentReservation.getSelectedItem();
+            if (selectedRes == null) {
+                showResult(false, "", "Seleccione una reserva de la lista.");
+                return;
+            }
+            int reservationId = selectedRes.getId();
+            
             double paid = paymentController.calculatePaidAmount(reservationId);
             double balance = paymentController.calculateBalance(reservationId);
             jTextField36.setText(String.valueOf(paid));

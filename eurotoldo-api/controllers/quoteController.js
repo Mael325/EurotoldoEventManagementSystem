@@ -1,4 +1,5 @@
 const COLLECTION_NAME = "quotes";
+const { getNextSequenceId } = require("../utils/idGenerator");
 
 function getQuotesCollection(request) {
     return request.app.locals.database.collection(COLLECTION_NAME);

@@ -1,4 +1,5 @@
 const COLLECTION_NAME = "reservations";
+const { getNextSequenceId } = require("../utils/idGenerator");
 
 const VALID_STATUSES = [
     "PENDING",

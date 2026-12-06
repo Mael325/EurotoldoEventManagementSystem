@@ -11,7 +11,6 @@ import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.ImageIcon;
-import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -46,7 +45,6 @@ public class FrmSplash extends JFrame {
 
     private final JProgressBar progressBar;
     private final JLabel statusLabel;
-    private final JButton continueButton;
     private final Timer loadingTimer;
 
     private int elapsedTime;
@@ -58,7 +56,6 @@ public class FrmSplash extends JFrame {
         statusLabel = new JLabel(
                 "Inicializando aplicación..."
         );
-        continueButton = new JButton("Continuar");
 
         configureWindow();
         setContentPane(createMainPanel());
@@ -270,27 +267,6 @@ public class FrmSplash extends JFrame {
                 )
         );
 
-        continueButton.setBackground(MAIN_BLUE);
-        continueButton.setForeground(Color.WHITE);
-
-        continueButton.setFont(
-                new Font(
-                        "Segoe UI",
-                        Font.BOLD,
-                        14
-                )
-        );
-
-        continueButton.setFocusPainted(false);
-
-        continueButton.setPreferredSize(
-                new Dimension(150, 38)
-        );
-
-        continueButton.addActionListener(
-                event -> openLogin()
-        );
-
         JPanel footerPanel = new JPanel(
                 new BorderLayout()
         );
@@ -310,11 +286,6 @@ public class FrmSplash extends JFrame {
                 BorderLayout.WEST
         );
 
-        footerPanel.add(
-                continueButton,
-                BorderLayout.EAST
-        );
-
         loadingPanel.add(statusLabel);
 
         loadingPanel.add(
@@ -332,8 +303,7 @@ public class FrmSplash extends JFrame {
         return loadingPanel;
     }
 
-    private void updateProgress(
-            ActionEvent event) {
+    private void updateProgress(ActionEvent event) {
 
         elapsedTime += TIMER_INTERVAL;
 

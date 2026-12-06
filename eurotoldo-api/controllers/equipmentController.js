@@ -1,4 +1,5 @@
 const COLLECTION_NAME = "equipment";
+const { getNextSequenceId } = require("../utils/idGenerator");
 
 function getEquipmentCollection(request) {
     return request.app.locals.database.collection(COLLECTION_NAME);

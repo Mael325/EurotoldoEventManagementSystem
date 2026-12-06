@@ -2,15 +2,11 @@
   {
     "id": 7,
     "name": "Expo Feria",
+    "eventType": "Other",
     "location": "Centro de Exposiciones",
     "startDate": "2026-12-01",
-    "endDate": "2026-12-05"
-  },
-  {
-    "id": 100,
-    "name": "Test Wedding",
-    "location": "Sangolqui",
-    "startDate": "2026-12-20",
-    "endDate": "2026-12-21"
+    "endDate": "2026-12-05",
+    "setupCompleted": false,
+    "pickupCompleted": false
   }
 ]
