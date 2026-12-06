@@ -98,7 +98,6 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         jMenu2 = new javax.swing.JMenu();
         pnlTop = new javax.swing.JPanel();
         lblWelcome = new javax.swing.JLabel();
-        btnLogout = new javax.swing.JButton();
         jLabel56 = new javax.swing.JLabel();
         tabMain = new javax.swing.JTabbedPane();
         pnlEvents = new javax.swing.JPanel();
@@ -285,6 +284,30 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         btnAddPromo39 = new javax.swing.JButton();
         jComboBox6 = new javax.swing.JComboBox<>();
         jComboBox9 = new javax.swing.JComboBox<>();
+        jMenuBar2 = new javax.swing.JMenuBar();
+        jMenu3 = new javax.swing.JMenu();
+        jMenuItem2 = new javax.swing.JMenuItem();
+        jSeparator1 = new javax.swing.JPopupMenu.Separator();
+        jMenuItem1 = new javax.swing.JMenuItem();
+        jMenu4 = new javax.swing.JMenu();
+        jMenuItem3 = new javax.swing.JMenuItem();
+        jSeparator2 = new javax.swing.JPopupMenu.Separator();
+        jMenuItem4 = new javax.swing.JMenuItem();
+        jMenuItem6 = new javax.swing.JMenuItem();
+        jMenuItem7 = new javax.swing.JMenuItem();
+        jMenuItem8 = new javax.swing.JMenuItem();
+        jMenuItem5 = new javax.swing.JMenuItem();
+        jMenu5 = new javax.swing.JMenu();
+        jMenuItem9 = new javax.swing.JMenuItem();
+        jMenuItem10 = new javax.swing.JMenuItem();
+        jMenuItem11 = new javax.swing.JMenuItem();
+        jMenu6 = new javax.swing.JMenu();
+        jMenuItem12 = new javax.swing.JMenuItem();
+        jMenu7 = new javax.swing.JMenu();
+        jMenuItem13 = new javax.swing.JMenuItem();
+        jMenuItem14 = new javax.swing.JMenuItem();
+        jMenu8 = new javax.swing.JMenu();
+        jMenuItem15 = new javax.swing.JMenuItem();
 
         jMenu1.setText("File");
         jMenuBar1.add(jMenu1);
@@ -300,12 +323,6 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         lblWelcome.setForeground(new java.awt.Color(255, 255, 255));
         lblWelcome.setText("Panel Administrador");
 
-        btnLogout.setBackground(new java.awt.Color(0, 102, 204));
-        btnLogout.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
-        btnLogout.setForeground(new java.awt.Color(255, 255, 255));
-        btnLogout.setText("Cerrar Sesion");
-        btnLogout.addActionListener(this::btnLogoutActionPerformed);
-
         jLabel56.setIcon(new javax.swing.ImageIcon(getClass().getResource("/ec/edu/espe/eurotoldo/view/eurotoldo-panel-transparente-mini.png"))); // NOI18N
 
         javax.swing.GroupLayout pnlTopLayout = new javax.swing.GroupLayout(pnlTop);
@@ -317,9 +334,7 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
                 .addComponent(jLabel56, javax.swing.GroupLayout.PREFERRED_SIZE, 131, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
                 .addComponent(lblWelcome, javax.swing.GroupLayout.PREFERRED_SIZE, 620, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(btnLogout, javax.swing.GroupLayout.PREFERRED_SIZE, 130, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(22, 22, 22))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         pnlTopLayout.setVerticalGroup(
             pnlTopLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -329,10 +344,8 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
                         .addGap(12, 12, 12)
                         .addComponent(jLabel56, javax.swing.GroupLayout.PREFERRED_SIZE, 76, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addGroup(pnlTopLayout.createSequentialGroup()
-                        .addGap(30, 30, 30)
-                        .addGroup(pnlTopLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(lblWelcome)
-                            .addComponent(btnLogout, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                        .addGap(32, 32, 32)
+                        .addComponent(lblWelcome)))
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
@@ -1883,6 +1896,80 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
 
         tabMain.addTab("Reportes", pnlReports);
 
+        jMenu3.setText("Sistema");
+
+        jMenuItem2.setText("Inicio");
+        jMenuItem2.addActionListener(this::jMenuItem2ActionPerformed);
+        jMenu3.add(jMenuItem2);
+        jMenu3.add(jSeparator1);
+
+        jMenuItem1.setText("Salir");
+        jMenu3.add(jMenuItem1);
+
+        jMenuBar2.add(jMenu3);
+
+        jMenu4.setText("Gestión");
+
+        jMenuItem3.setText("Clientes");
+        jMenu4.add(jMenuItem3);
+        jMenu4.add(jSeparator2);
+
+        jMenuItem4.setText("Buscar cliente..");
+        jMenu4.add(jMenuItem4);
+
+        jMenuItem6.setText("Recargar clientes ");
+        jMenu4.add(jMenuItem6);
+
+        jMenuItem7.setText("Eventos");
+        jMenu4.add(jMenuItem7);
+
+        jMenuItem8.setText("Equipos");
+        jMenu4.add(jMenuItem8);
+
+        jMenuItem5.setText("Categorias");
+        jMenu4.add(jMenuItem5);
+
+        jMenuBar2.add(jMenu4);
+
+        jMenu5.setText("Operaciones");
+
+        jMenuItem9.setText("Cotizaciones");
+        jMenu5.add(jMenuItem9);
+
+        jMenuItem10.setText("Reservas");
+        jMenu5.add(jMenuItem10);
+
+        jMenuItem11.setText("Pagos");
+        jMenu5.add(jMenuItem11);
+
+        jMenuBar2.add(jMenu5);
+
+        jMenu6.setText("Reportes");
+
+        jMenuItem12.setText("Reportes Generales");
+        jMenu6.add(jMenuItem12);
+
+        jMenuBar2.add(jMenu6);
+
+        jMenu7.setText("Administración");
+
+        jMenuItem13.setText("Usuarios");
+        jMenu7.add(jMenuItem13);
+
+        jMenuItem14.setText("Información de la sesión");
+        jMenu7.add(jMenuItem14);
+
+        jMenuBar2.add(jMenu7);
+
+        jMenu8.setText("Ayuda");
+
+        jMenuItem15.setText("Acerca de Eurotoldo");
+        jMenu8.add(jMenuItem15);
+
+        jMenuBar2.add(jMenu8);
+
+        setJMenuBar(jMenuBar2);
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
@@ -1926,9 +2013,6 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
     }
 
     private void configureInterfaceTexts() {
-
-        btnLogout.setText("Cerrar sesión");
-
         btnAddPromo1.setText(
                 "Marcar retiro completado"
         );
@@ -1995,13 +2079,6 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         );
 
         systemMenu.addSeparator();
-
-        systemMenu.add(
-                createMenuItem(
-                        "Cerrar sesión",
-                        () -> btnLogout.doClick()
-                )
-        );
 
         systemMenu.add(
                 createMenuItem(
@@ -3628,18 +3705,9 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         }
     }
     
-    private void btnLogoutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLogoutActionPerformed
-        ec.edu.espe.eurotoldo.controller.SessionManager.closeSession();
-
-        eventController.saveEvents();
-        equipmentController.saveEquipment();
-        customerController.saveCustomers();
-        quoteController.saveQuotes();
-        reservationController.saveReservations();
-        paymentController.savePayments();
-        this.dispose();
-        new FrmLogin().setVisible(true);
-    }//GEN-LAST:event_btnLogoutActionPerformed
+    private void jMenuItem2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem2ActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_jMenuItem2ActionPerformed
 
     private void jComboBox9ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jComboBox9ActionPerformed
         refreshReportTable();
@@ -4361,7 +4429,6 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
     private javax.swing.JButton btnAddPromo7;
     private javax.swing.JButton btnAddPromo8;
     private javax.swing.JButton btnAddPromo9;
-    private javax.swing.JButton btnLogout;
     private javax.swing.JComboBox<String> jComboBox1;
     private javax.swing.JComboBox<String> jComboBox10;
     private javax.swing.JComboBox<String> jComboBox2;
@@ -4433,7 +4500,29 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
     private javax.swing.JLabel jLabel9;
     private javax.swing.JMenu jMenu1;
     private javax.swing.JMenu jMenu2;
+    private javax.swing.JMenu jMenu3;
+    private javax.swing.JMenu jMenu4;
+    private javax.swing.JMenu jMenu5;
+    private javax.swing.JMenu jMenu6;
+    private javax.swing.JMenu jMenu7;
+    private javax.swing.JMenu jMenu8;
     private javax.swing.JMenuBar jMenuBar1;
+    private javax.swing.JMenuBar jMenuBar2;
+    private javax.swing.JMenuItem jMenuItem1;
+    private javax.swing.JMenuItem jMenuItem10;
+    private javax.swing.JMenuItem jMenuItem11;
+    private javax.swing.JMenuItem jMenuItem12;
+    private javax.swing.JMenuItem jMenuItem13;
+    private javax.swing.JMenuItem jMenuItem14;
+    private javax.swing.JMenuItem jMenuItem15;
+    private javax.swing.JMenuItem jMenuItem2;
+    private javax.swing.JMenuItem jMenuItem3;
+    private javax.swing.JMenuItem jMenuItem4;
+    private javax.swing.JMenuItem jMenuItem5;
+    private javax.swing.JMenuItem jMenuItem6;
+    private javax.swing.JMenuItem jMenuItem7;
+    private javax.swing.JMenuItem jMenuItem8;
+    private javax.swing.JMenuItem jMenuItem9;
     private javax.swing.JPanel jPanel10;
     private javax.swing.JPanel jPanel11;
     private javax.swing.JPanel jPanel12;
@@ -4458,6 +4547,8 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
     private javax.swing.JScrollPane jScrollPane7;
     private javax.swing.JScrollPane jScrollPane8;
     private javax.swing.JScrollPane jScrollPane9;
+    private javax.swing.JPopupMenu.Separator jSeparator1;
+    private javax.swing.JPopupMenu.Separator jSeparator2;
     private javax.swing.JTextField jTextField1;
     private javax.swing.JTextField jTextField10;
     private javax.swing.JTextField jTextField11;
