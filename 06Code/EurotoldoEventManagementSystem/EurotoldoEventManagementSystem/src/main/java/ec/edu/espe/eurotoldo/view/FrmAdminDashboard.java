@@ -995,9 +995,8 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
                         .addComponent(jTextField16, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, 200, Short.MAX_VALUE)
                         .addComponent(jTextField17, javax.swing.GroupLayout.Alignment.LEADING)
                         .addComponent(jTextField18))
-                    .addGroup(jPanel12Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                        .addComponent(jTextField15)
-                        .addComponent(jTextField14)))
+                    .addComponent(jTextField15)
+                    .addComponent(jTextField14))
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
             .addGroup(jPanel12Layout.createSequentialGroup()
                 .addGap(23, 23, 23)
@@ -3642,417 +3641,251 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         new FrmLogin().setVisible(true);
     }//GEN-LAST:event_btnLogoutActionPerformed
 
-    private void btnAddPromo1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo1ActionPerformed
-        try {
-            Event event = eventFromSelection();
-            showResult(event != null && eventController.markPickupCompleted(event.getId()), "Retiro marcado como completado.", "Primero seleccione un evento con montaje completado.");
-            refreshEventsTable();
-        } catch (RuntimeException exception) {
-            showResult(false, "", exception.getMessage());
-        }
-    }//GEN-LAST:event_btnAddPromo1ActionPerformed
+    private void jComboBox9ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jComboBox9ActionPerformed
+        refreshReportTable();
+    }//GEN-LAST:event_jComboBox9ActionPerformed
 
-    private void btnAddPromo2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo2ActionPerformed
-        try {
-            Event event = eventFromSelection();
-            showResult(event != null && eventController.markSetupCompleted(event.getId()), "Montaje marcado como completado.", "Seleccione un evento valido.");
-            refreshEventsTable();
-        } catch (RuntimeException exception) {
-            showResult(false, "", exception.getMessage());
-        }
-    }//GEN-LAST:event_btnAddPromo2ActionPerformed
+    private void btnAddPromo39ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo39ActionPerformed
+        ((DefaultTableModel) tblProducts10.getModel()).setRowCount(0);
+    }//GEN-LAST:event_btnAddPromo39ActionPerformed
 
-    private void btnAddPromo3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo3ActionPerformed
-        jTextField1.setText("");
-        jTextField2.setText("");
-        jTextField3.setText("");
-        eventStartDateSelector.setLocalDate(LocalDate.now());
-        eventEndDateSelector.setLocalDate(LocalDate.now());
-        updateCrudButtonsState(false, btnAddPromo5, btnAddPromo7, btnAddPromo6);
-        tblProducts2.clearSelection();
-    }//GEN-LAST:event_btnAddPromo3ActionPerformed
+    private void btnAddPromo38ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo38ActionPerformed
+        tabMain.setSelectedIndex(0);
+    }//GEN-LAST:event_btnAddPromo38ActionPerformed
 
-    private void btnAddPromo5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo5ActionPerformed
-        try {
-            showResult(eventController.addEvent(eventFromForm()), "Evento guardado.", "No se pudo guardar el evento. Verifique que el ID no exista.");
-            refreshEventsTable();
-            refreshEventChoices();
-        } catch (RuntimeException exception) {
-            showResult(false, "", exception.getMessage());
-        }
-    }//GEN-LAST:event_btnAddPromo5ActionPerformed
+    private void btnAddPromo40ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo40ActionPerformed
+        exportCurrentReport();
+    }//GEN-LAST:event_btnAddPromo40ActionPerformed
 
-    private void btnAddPromo6ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo6ActionPerformed
-        try {
-            showResult(eventController.removeEvent(selectedId(tblProducts2, jTextField1)), "Evento eliminado.", "No se pudo eliminar el evento.");
-            refreshEventsTable();
-            refreshEventChoices();
-        } catch (RuntimeException exception) {
-            showResult(false, "", exception.getMessage());
-        }
-    }//GEN-LAST:event_btnAddPromo6ActionPerformed
-
-    private void btnAddPromo7ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo7ActionPerformed
-        try {
-            showResult(eventController.updateEvent(eventFromForm()), "Evento actualizado.", "No se pudo actualizar el evento.");
-            refreshEventsTable();
-            refreshEventChoices();
-        } catch (RuntimeException exception) {
-            showResult(false, "", exception.getMessage());
-        }
-    }//GEN-LAST:event_btnAddPromo7ActionPerformed
-
-    private void jTextField1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField1ActionPerformed
+    private void jTextField36ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField36ActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jTextField1ActionPerformed
+    }//GEN-LAST:event_jTextField36ActionPerformed
 
-    private void btnAddPromo4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo4ActionPerformed
-        showResult(equipmentController.exportEquipmentReport("equipos-eurotoldo.csv"), "Reporte de equipos exportado como equipos-eurotoldo.csv.", "No se pudo exportar el reporte de equipos.");
-    }//GEN-LAST:event_btnAddPromo4ActionPerformed
+    private void jTextField34ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField34ActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_jTextField34ActionPerformed
 
-    private void btnAddPromo8ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo8ActionPerformed
+    private void jTextField29ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField29ActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_jTextField29ActionPerformed
+
+    private void btnAddPromo37ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo37ActionPerformed
         try {
-            int id = selectedId(tblProducts3, jTextField6);
-            int quantity = readInt(jTextField10, "Cantidad");
-            showResult(equipmentController.reserveEquipment(id, quantity), "Equipo reservado.", "No hay unidades disponibles o el equipo no existe.");
-            refreshEquipmentTable();
+            ec.edu.espe.eurotoldo.model.options.EventOption selectedRes =
+            (ec.edu.espe.eurotoldo.model.options.EventOption) cmbPaymentReservation.getSelectedItem();
+            if (selectedRes == null) {
+                showResult(false, "", "Seleccione una reserva de la lista.");
+                return;
+            }
+            int reservationId = selectedRes.getId();
+
+            double paid = paymentController.calculatePaidAmount(reservationId);
+            double balance = paymentController.calculateBalance(reservationId);
+            jTextField36.setText(String.valueOf(paid));
+            jTextField37.setText(String.valueOf(balance));
+            JOptionPane.showMessageDialog(this, "Pagado: " + paid + "\nSaldo pendiente: " + balance, "Saldo de reserva", JOptionPane.INFORMATION_MESSAGE);
         } catch (RuntimeException exception) {
             showResult(false, "", exception.getMessage());
         }
-    }//GEN-LAST:event_btnAddPromo8ActionPerformed
+    }//GEN-LAST:event_btnAddPromo37ActionPerformed
 
-    private void btnAddPromo9ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo9ActionPerformed
-        jTextField6.setText("");
-        jTextField7.setText("");
-        jTextField8.setText("");
-        jTextField9.setText("");
-        jTextField10.setText("");
-        tblProducts3.clearSelection();
-    }//GEN-LAST:event_btnAddPromo9ActionPerformed
-
-    private void btnAddPromo10ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo10ActionPerformed
+    private void btnAddPromo36ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo36ActionPerformed
         try {
-            int id = jTextField6.getText().trim().isEmpty()
-                    ? equipmentController.getEquipmentList().stream()
-                            .mapToInt(Equipment::getId)
-                            .max()
-                            .orElse(0) + 1
-                    : Integer.parseInt(jTextField6.getText().trim());
+            showResult(paymentController.removePayment(selectedId(tblProducts9, jTextField29)), "Pago eliminado.", "No se pudo eliminar el pago.");
+            refreshPaymentsTable();
+            refreshReportTable();
+        } catch (RuntimeException exception) {
+            showResult(false, "", exception.getMessage());
+        }
+    }//GEN-LAST:event_btnAddPromo36ActionPerformed
 
-            String name = jTextField7.getText().trim();
-            String categoryName = String.valueOf(jComboBox2.getSelectedItem());
-            Category category = findCategoryByName(categoryName);
-            if (category == null) {
-                category = new Category(categories.size() + 1, categoryName, categoryName);
-                categories.add(category);
+    private void btnAddPromo35ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo35ActionPerformed
+        try {
+            int paymentId = paymentController.getPayments().stream()
+            .mapToInt(Payment::getId)
+            .max()
+            .orElse(0) + 1;
+
+            ec.edu.espe.eurotoldo.model.options.EventOption selectedRes =
+            (ec.edu.espe.eurotoldo.model.options.EventOption) cmbPaymentReservation.getSelectedItem();
+            if (selectedRes == null) {
+                showResult(false, "", "Seleccione una reserva de la lista.");
+                return;
             }
-            Equipment equipment = new Equipment(id, name, category, readDouble(jTextField8, "Precio"), readInt(jTextField9, "Cantidad total"));
-            equipment.setAvailableQuantity(readInt(jTextField10, "Cantidad disponible"));
-            boolean saved = equipmentController.addEquipment(equipment);
-            showResult(saved, "Equipo guardado.", "No se pudo guardar el equipo.");
+            int reservationId = selectedRes.getId();
+
+            double amount = readDouble(jTextField33, "Monto");
+            boolean saved;
+            if ("Transferencia".equals(String.valueOf(jComboBox8.getSelectedItem()))) {
+                saved = paymentController.addTransferPayment(paymentId, reservationId, amount, String.valueOf(jComboBox7.getSelectedItem()), jTextField38.getText().trim());
+            } else {
+                String receivedBy = jTextField38.getText().trim().isEmpty() ? "Administrador" : jTextField38.getText().trim();
+                saved = paymentController.addCashPayment(paymentId, reservationId, amount, receivedBy);
+            }
+            showResult(saved, "Pago registrado con ID " + paymentId + ".", "No se pudo registrar el pago. Verifique reserva y monto.");
             if (saved) {
-                equipmentController.loadEquipment();
-                refreshEquipmentTable();
-                refreshOptionCombos();
-                btnAddPromo9ActionPerformed(evt);
+                paymentController.loadPayments();
+                refreshPaymentsTable();
+                refreshReportTable();
+                btnAddPromo34ActionPerformed(evt);
             }
         } catch (RuntimeException exception) {
             showResult(false, "", exception.getMessage());
         }
-    }//GEN-LAST:event_btnAddPromo10ActionPerformed
+    }//GEN-LAST:event_btnAddPromo35ActionPerformed
 
-    private void btnAddPromo11ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo11ActionPerformed
-        try {
-            int id = selectedId(tblProducts3, jTextField6);
-            if (!equipmentController.removeEquipment(id)) {
-                showResult(false, "", "No se pudo localizar el equipo para editarlo.");
-                return;
-            }
-            btnAddPromo10ActionPerformed(evt);
-        } catch (RuntimeException exception) {
-            showResult(false, "", exception.getMessage());
+    private void btnAddPromo34ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo34ActionPerformed
+        jTextField29.setText("");
+        if (cmbPaymentReservation.getItemCount() > 0) {
+            cmbPaymentReservation.setSelectedIndex(0);
         }
-    }//GEN-LAST:event_btnAddPromo11ActionPerformed
+        paymentDateSelector.setLocalDate(LocalDate.now());
+        jTextField33.setText("");
+        jTextField38.setText("");
+        tblProducts9.clearSelection();
+    }//GEN-LAST:event_btnAddPromo34ActionPerformed
 
-    private void btnAddPromo12ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo12ActionPerformed
-        try {
-            showResult(equipmentController.removeEquipment(selectedId(tblProducts3, jTextField6)), "Equipo eliminado.", "No se pudo eliminar el equipo.");
-            refreshEquipmentTable();
-        } catch (RuntimeException exception) {
-            showResult(false, "", exception.getMessage());
-        }
-    }//GEN-LAST:event_btnAddPromo12ActionPerformed
-
-    private void jTextField6ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField6ActionPerformed
+    private void jTextField26ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField26ActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jTextField6ActionPerformed
+    }//GEN-LAST:event_jTextField26ActionPerformed
 
-    private void btnAddPromo13ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo13ActionPerformed
+    private void btnAddPromo32ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo32ActionPerformed
         try {
-            int id = selectedId(tblProducts3, jTextField6);
-            int quantity = readInt(jTextField10, "Cantidad");
-            showResult(equipmentController.releaseEquipment(id, quantity), "Equipo liberado.", "No se pudo liberar esa cantidad.");
-            refreshEquipmentTable();
+            showResult(reservationController.removeReservation(selectedId(tblProducts8, jTextField26)), "Reserva eliminada.", "Solo se pueden eliminar reservas canceladas.");
+            refreshReservationsTable();
+            refreshReportTable();
         } catch (RuntimeException exception) {
             showResult(false, "", exception.getMessage());
         }
-    }//GEN-LAST:event_btnAddPromo13ActionPerformed
+    }//GEN-LAST:event_btnAddPromo32ActionPerformed
 
-    private void btnAddPromo16ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo16ActionPerformed
-        jTextField11.setText("");
-        jTextField12.setText("");
-        jTextField13.setText("");
-        tblProducts4.clearSelection();
-    }//GEN-LAST:event_btnAddPromo16ActionPerformed
-
-    private void btnAddPromo17ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo17ActionPerformed
+    private void btnAddPromo31ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo31ActionPerformed
         try {
-            int id = readInt(jTextField11, "ID de categoria");
-            if (findCategoryById(id) != null) {
-                showResult(false, "", "Ya existe una categoria con ese ID.");
-                return;
-            }
-            categories.add(new Category(id, jTextField12.getText().trim(), jTextField13.getText().trim()));
-            refreshCategoriesTable();
-            showResult(true, "Categoria guardada.", "");
+            showResult(reservationController.completeReservation(selectedId(tblProducts8, jTextField26)), "Reserva completada.", "Solo se puede completar una reserva confirmada.");
+            refreshReservationsTable();
+            refreshReportTable();
         } catch (RuntimeException exception) {
             showResult(false, "", exception.getMessage());
         }
-    }//GEN-LAST:event_btnAddPromo17ActionPerformed
+    }//GEN-LAST:event_btnAddPromo31ActionPerformed
 
-    private void btnAddPromo18ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo18ActionPerformed
+    private void btnAddPromo30ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo30ActionPerformed
         try {
-            Category category = findCategoryById(selectedId(tblProducts4, jTextField11));
-            if (category == null) {
-                showResult(false, "", "Seleccione una categoria.");
-                return;
-            }
-            category.setName(jTextField12.getText().trim());
-            category.setDescription(jTextField13.getText().trim());
-            refreshCategoriesTable();
-            showResult(true, "Categoria actualizada.", "");
+            showResult(reservationController.cancelReservation(selectedId(tblProducts8, jTextField26)), "Reserva cancelada.", "No se pudo cancelar la reserva.");
+            refreshReservationsTable();
+            refreshReportTable();
         } catch (RuntimeException exception) {
             showResult(false, "", exception.getMessage());
         }
-    }//GEN-LAST:event_btnAddPromo18ActionPerformed
+    }//GEN-LAST:event_btnAddPromo30ActionPerformed
 
-    private void btnAddPromo19ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo19ActionPerformed
+    private void btnAddPromo29ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo29ActionPerformed
         try {
-            Category category = findCategoryById(selectedId(tblProducts4, jTextField11));
-            showResult(category != null && categories.remove(category), "Categoria eliminada.", "No se pudo eliminar la categoria.");
-            refreshCategoriesTable();
-        } catch (RuntimeException exception) {
-            showResult(false, "", exception.getMessage());
+            int quoteId = readInt(
+                jTextField27,
+                "ID de cotización"
+            );
+
+            if (!confirmReservationCreation(
+                quoteId)) {
+
+            return;
         }
-    }//GEN-LAST:event_btnAddPromo19ActionPerformed
 
-    private void jTextField11ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField11ActionPerformed
+        boolean created
+        = reservationController
+        .createReservationFromQuote(
+            quoteId
+        );
 
-    }//GEN-LAST:event_jTextField11ActionPerformed
+        showResult(
+            created,
+            "Reserva creada correctamente.",
+            "No se pudo crear la reserva. "
+            + "Verifique la disponibilidad."
+        );
 
-    private void jTextField14ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField14ActionPerformed
+        refreshReservationsTable();
+        refreshReportTable();
+        refreshOptionCombos();
+
+        if (created) {
+            selectReservationRowById(
+                quoteId
+            );
+        }
+
+        } catch (RuntimeException exception) {
+            showResult(
+                false,
+                "",
+                exception.getMessage()
+            );
+        }
+    }//GEN-LAST:event_btnAddPromo29ActionPerformed
+
+    private void jTextField24ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField24ActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jTextField14ActionPerformed
+    }//GEN-LAST:event_jTextField24ActionPerformed
 
-    private void btnAddPromo23ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo23ActionPerformed
-        try {
-            int customerId = selectedId(
-                    tblProducts5,
-                    jTextField14
-            );
-
-            int confirmation
-                    = javax.swing.JOptionPane
-                            .showConfirmDialog(
-                                    this,
-                                    "¿Está seguro de eliminar "
-                                    + "el cliente con ID "
-                                    + customerId + "?",
-                                    "Confirmar eliminación",
-                                    javax.swing.JOptionPane
-                                            .YES_NO_OPTION,
-                                    javax.swing.JOptionPane
-                                            .WARNING_MESSAGE
-                            );
-
-            if (confirmation
-                    != javax.swing.JOptionPane
-                            .YES_OPTION) {
-
-                return;
-            }
-
-            boolean removed
-                    = customerController
-                            .removeCustomer(customerId);
-
-            showResult(
-                    removed,
-                    "Cliente eliminado correctamente.",
-                    "No se pudo eliminar el cliente."
-            );
-
-            if (removed) {
-                refreshCustomersTable();
-                clearCustomerForm();
-            }
-
-        } catch (RuntimeException exception) {
-            showResult(
-                    false,
-                    "",
-                    exception.getMessage()
-            );
-        }
-    }//GEN-LAST:event_btnAddPromo23ActionPerformed
-
-    private void btnAddPromo22ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo22ActionPerformed
-        try {
-            Customer customer = new Customer(
-                    readInt(jTextField14, "ID"),
-                    jTextField15.getText().trim(),
-                    jTextField16.getText().trim(),
-                    jTextField17.getText().trim(),
-                    jTextField18.getText().trim()
-            );
-
-            boolean updated
-                    = customerController
-                            .updateCustomer(customer);
-
-            showResult(
-                    updated,
-                    "Cliente actualizado correctamente.",
-                    "No se pudo actualizar el cliente."
-            );
-
-            if (updated) {
-                refreshCustomersTable();
-                clearCustomerForm();
-            }
-
-        } catch (RuntimeException exception) {
-            showResult(
-                    false,
-                    "",
-                    exception.getMessage()
-            );
-        }
-    }//GEN-LAST:event_btnAddPromo22ActionPerformed
-
-    private void btnAddPromo21ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo21ActionPerformed
-        try {
-            int nextId = customerController.getCustomers().stream()
-                    .mapToInt(Customer::getId)
-                    .max()
-                    .orElse(0) + 1;
-
-            Customer customer = new Customer(
-                    nextId,
-                    jTextField15.getText().trim(),
-                    jTextField16.getText().trim(),
-                    jTextField17.getText().trim(),
-                    jTextField18.getText().trim()
-            );
-
-            boolean saved = customerController.addCustomer(customer);
-
-            showResult(
-                    saved,
-                    "Cliente guardado correctamente.",
-                    "No se pudo guardar el cliente."
-            );
-
-            if (saved) {
-                customerController.loadCustomers();
-                refreshCustomersTable();
-                refreshOptionCombos();
-                clearCustomerForm();
-            }
-
-        } catch (RuntimeException exception) {
-            showResult(
-                    false,
-                    "",
-                    exception.getMessage()
-            );
-        }
-    }//GEN-LAST:event_btnAddPromo21ActionPerformed
-
-    private void btnAddPromo20ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo20ActionPerformed
-        clearCustomerForm();
-    }//GEN-LAST:event_btnAddPromo20ActionPerformed
-
-    private void btnAddPromo15ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo15ActionPerformed
+    private void btnAddPromo28ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo28ActionPerformed
         try {
             if (selectedQuote == null) {
-                showResult(false, "", "Primero guarde o seleccione una cotizacion.");
+                showResult(false, "", "Seleccione una cotizacion primero.");
                 return;
             }
-
-            java.util.List<Equipment> equipments = equipmentController.getEquipmentList();
-            if (equipments.isEmpty()) {
-                showResult(false, "", "No hay equipos registrados.");
+            int row = tblProducts6.getSelectedRow();
+            if (row < 0) {
+                showResult(false, "", "Seleccione el equipo asignado que desea quitar.");
                 return;
             }
-
-            javax.swing.JComboBox<ec.edu.espe.eurotoldo.model.options.EquipmentOption> cmbEquip = new javax.swing.JComboBox<>();
-            for (Equipment eq : equipments) {
-                cmbEquip.addItem(new ec.edu.espe.eurotoldo.model.options.EquipmentOption(
-                        eq.getId(), eq.getName() + " (Disp: " + eq.getAvailableQuantity() + ")"
-                ));
-            }
-            javax.swing.JSpinner spnQty = new javax.swing.JSpinner(new javax.swing.SpinnerNumberModel(1, 1, 1000, 1));
-
-            javax.swing.JPanel panel = new javax.swing.JPanel(new java.awt.GridLayout(2, 2, 8, 8));
-            panel.add(new javax.swing.JLabel("Equipo:"));
-            panel.add(cmbEquip);
-            panel.add(new javax.swing.JLabel("Cantidad:"));
-            panel.add(spnQty);
-
-            int option = javax.swing.JOptionPane.showConfirmDialog(
-                    this, panel, "Agregar equipo a la cotización " + selectedQuote.getId(),
-                    javax.swing.JOptionPane.OK_CANCEL_OPTION, javax.swing.JOptionPane.PLAIN_MESSAGE
-            );
-            if (option != javax.swing.JOptionPane.OK_OPTION) {
-                return;
-            }
-
-            ec.edu.espe.eurotoldo.model.options.EquipmentOption selectedEq =
-                    (ec.edu.espe.eurotoldo.model.options.EquipmentOption) cmbEquip.getSelectedItem();
-            int quantity = (Integer) spnQty.getValue();
-            int assignmentId = selectedQuote.getAssignments().size() + 1;
-
-            boolean added = quoteController.addAssignment(selectedQuote.getId(), assignmentId, selectedEq.getId(), quantity);
-            showResult(added, "Equipo agregado a la cotizacion.", "No se pudo agregar el equipo. Verifique disponibilidad.");
+            int assignmentId = Integer.parseInt(String.valueOf(tblProducts6.getValueAt(row, 0)));
+            showResult(quoteController.removeAssignment(selectedQuote.getId(), assignmentId), "Equipo quitado de la cotizacion.", "No se pudo quitar el equipo.");
             selectedQuote = quoteController.findQuoteById(selectedQuote.getId());
             refreshQuoteAssignments();
-            refreshEquipmentTable();
         } catch (RuntimeException exception) {
             showResult(false, "", exception.getMessage());
         }
-    }//GEN-LAST:event_btnAddPromo15ActionPerformed
+    }//GEN-LAST:event_btnAddPromo28ActionPerformed
 
-    private void btnAddPromo24ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo24ActionPerformed
-        selectedQuote = null;
-        jTextField19.setText("");
-        jTextField20.setText("");
-        quoteIssueDateSelector.setLocalDate(LocalDate.now());
-        jTextField23.setText("");
-        jTextField24.setText("");
-        jTextField25.setText("");
-        ((DefaultTableModel) tblProducts6.getModel()).setRowCount(0);
-    }//GEN-LAST:event_btnAddPromo24ActionPerformed
+    private void jTextField19ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField19ActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_jTextField19ActionPerformed
+
+    private void btnAddPromo27ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo27ActionPerformed
+        try {
+            int id = readInt(jTextField19, "ID de cotizacion");
+            showResult(quoteController.removeQuote(id), "Cotizacion eliminada.", "No se pudo eliminar la cotizacion aprobada o inexistente.");
+            selectedQuote = null;
+            refreshQuoteAssignments();
+            refreshReportTable();
+        } catch (RuntimeException exception) {
+            showResult(false, "", exception.getMessage());
+        }
+    }//GEN-LAST:event_btnAddPromo27ActionPerformed
+
+    private void btnAddPromo26ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo26ActionPerformed
+        try {
+            int id = readInt(jTextField19, "ID de cotizacion");
+            showResult(quoteController.approveQuote(id), "Cotizacion aprobada.", "Agregue equipos y verifique el total antes de aprobar.");
+            selectedQuote = quoteController.findQuoteById(id);
+            refreshQuoteAssignments();
+            refreshOptionCombos();
+            refreshReportTable();
+        } catch (RuntimeException exception) {
+            showResult(false, "", exception.getMessage());
+        }
+    }//GEN-LAST:event_btnAddPromo26ActionPerformed
 
     private void btnAddPromo25ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo25ActionPerformed
-       try {
+        try {
             int quoteId = quoteController.getQuotes().stream()
-                    .mapToInt(Quote::getId)
-                    .max()
-                    .orElse(0) + 1;
+            .mapToInt(Quote::getId)
+            .max()
+            .orElse(0) + 1;
 
             ec.edu.espe.eurotoldo.model.options.CustomerOption selectedCust =
-                    (ec.edu.espe.eurotoldo.model.options.CustomerOption) cmbQuoteCustomer.getSelectedItem();
+            (ec.edu.espe.eurotoldo.model.options.CustomerOption) cmbQuoteCustomer.getSelectedItem();
             if (selectedCust == null) {
                 showResult(false, "", "Seleccione un cliente de la lista.");
                 return;
@@ -4078,241 +3911,407 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         }
     }//GEN-LAST:event_btnAddPromo25ActionPerformed
 
-    private void btnAddPromo26ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo26ActionPerformed
-        try {
-            int id = readInt(jTextField19, "ID de cotizacion");
-            showResult(quoteController.approveQuote(id), "Cotizacion aprobada.", "Agregue equipos y verifique el total antes de aprobar.");
-            selectedQuote = quoteController.findQuoteById(id);
-            refreshQuoteAssignments();
-            refreshOptionCombos();
-            refreshReportTable();
-        } catch (RuntimeException exception) {
-            showResult(false, "", exception.getMessage());
-        }
-    }//GEN-LAST:event_btnAddPromo26ActionPerformed
+    private void btnAddPromo24ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo24ActionPerformed
+        selectedQuote = null;
+        jTextField19.setText("");
+        jTextField20.setText("");
+        quoteIssueDateSelector.setLocalDate(LocalDate.now());
+        jTextField23.setText("");
+        jTextField24.setText("");
+        jTextField25.setText("");
+        ((DefaultTableModel) tblProducts6.getModel()).setRowCount(0);
+    }//GEN-LAST:event_btnAddPromo24ActionPerformed
 
-    private void btnAddPromo27ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo27ActionPerformed
-        try {
-            int id = readInt(jTextField19, "ID de cotizacion");
-            showResult(quoteController.removeQuote(id), "Cotizacion eliminada.", "No se pudo eliminar la cotizacion aprobada o inexistente.");
-            selectedQuote = null;
-            refreshQuoteAssignments();
-            refreshReportTable();
-        } catch (RuntimeException exception) {
-            showResult(false, "", exception.getMessage());
-        }
-    }//GEN-LAST:event_btnAddPromo27ActionPerformed
-
-    private void jTextField19ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField19ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jTextField19ActionPerformed
-
-    private void btnAddPromo28ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo28ActionPerformed
+    private void btnAddPromo15ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo15ActionPerformed
         try {
             if (selectedQuote == null) {
-                showResult(false, "", "Seleccione una cotizacion primero.");
+                showResult(false, "", "Primero guarde o seleccione una cotizacion.");
                 return;
             }
-            int row = tblProducts6.getSelectedRow();
-            if (row < 0) {
-                showResult(false, "", "Seleccione el equipo asignado que desea quitar.");
+
+            java.util.List<Equipment> equipments = equipmentController.getEquipmentList();
+            if (equipments.isEmpty()) {
+                showResult(false, "", "No hay equipos registrados.");
                 return;
             }
-            int assignmentId = Integer.parseInt(String.valueOf(tblProducts6.getValueAt(row, 0)));
-            showResult(quoteController.removeAssignment(selectedQuote.getId(), assignmentId), "Equipo quitado de la cotizacion.", "No se pudo quitar el equipo.");
+
+            javax.swing.JComboBox<ec.edu.espe.eurotoldo.model.options.EquipmentOption> cmbEquip = new javax.swing.JComboBox<>();
+            for (Equipment eq : equipments) {
+                cmbEquip.addItem(new ec.edu.espe.eurotoldo.model.options.EquipmentOption(
+                    eq.getId(), eq.getName() + " (Disp: " + eq.getAvailableQuantity() + ")"
+                ));
+            }
+            javax.swing.JSpinner spnQty = new javax.swing.JSpinner(new javax.swing.SpinnerNumberModel(1, 1, 1000, 1));
+
+            javax.swing.JPanel panel = new javax.swing.JPanel(new java.awt.GridLayout(2, 2, 8, 8));
+            panel.add(new javax.swing.JLabel("Equipo:"));
+            panel.add(cmbEquip);
+            panel.add(new javax.swing.JLabel("Cantidad:"));
+            panel.add(spnQty);
+
+            int option = javax.swing.JOptionPane.showConfirmDialog(
+                this, panel, "Agregar equipo a la cotización " + selectedQuote.getId(),
+                javax.swing.JOptionPane.OK_CANCEL_OPTION, javax.swing.JOptionPane.PLAIN_MESSAGE
+            );
+            if (option != javax.swing.JOptionPane.OK_OPTION) {
+                return;
+            }
+
+            ec.edu.espe.eurotoldo.model.options.EquipmentOption selectedEq =
+            (ec.edu.espe.eurotoldo.model.options.EquipmentOption) cmbEquip.getSelectedItem();
+            int quantity = (Integer) spnQty.getValue();
+            int assignmentId = selectedQuote.getAssignments().size() + 1;
+
+            boolean added = quoteController.addAssignment(selectedQuote.getId(), assignmentId, selectedEq.getId(), quantity);
+            showResult(added, "Equipo agregado a la cotizacion.", "No se pudo agregar el equipo. Verifique disponibilidad.");
             selectedQuote = quoteController.findQuoteById(selectedQuote.getId());
             refreshQuoteAssignments();
+            refreshEquipmentTable();
         } catch (RuntimeException exception) {
             showResult(false, "", exception.getMessage());
         }
-    }//GEN-LAST:event_btnAddPromo28ActionPerformed
+    }//GEN-LAST:event_btnAddPromo15ActionPerformed
 
-    private void jTextField24ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField24ActionPerformed
+    private void jTextField14ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField14ActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jTextField24ActionPerformed
+    }//GEN-LAST:event_jTextField14ActionPerformed
 
-    private void btnAddPromo29ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo29ActionPerformed
+    private void btnAddPromo23ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo23ActionPerformed
         try {
-            int quoteId = readInt(
-                    jTextField27,
-                    "ID de cotización"
+            int customerId = selectedId(
+                tblProducts5,
+                jTextField14
             );
 
-            if (!confirmReservationCreation(
-                    quoteId)) {
+            int confirmation
+            = javax.swing.JOptionPane
+            .showConfirmDialog(
+                this,
+                "¿Está seguro de eliminar "
+                + "el cliente con ID "
+                + customerId + "?",
+                "Confirmar eliminación",
+                javax.swing.JOptionPane
+                .YES_NO_OPTION,
+                javax.swing.JOptionPane
+                .WARNING_MESSAGE
+            );
+
+            if (confirmation
+                != javax.swing.JOptionPane
+                .YES_OPTION) {
 
                 return;
             }
 
-            boolean created
-                    = reservationController
-                            .createReservationFromQuote(
-                                    quoteId
-                            );
+            boolean removed
+            = customerController
+            .removeCustomer(customerId);
 
             showResult(
-                    created,
-                    "Reserva creada correctamente.",
-                    "No se pudo crear la reserva. "
-                    + "Verifique la disponibilidad."
+                removed,
+                "Cliente eliminado correctamente.",
+                "No se pudo eliminar el cliente."
             );
 
-            refreshReservationsTable();
-            refreshReportTable();
-            refreshOptionCombos();
-
-            if (created) {
-                selectReservationRowById(
-                        quoteId
-                );
+            if (removed) {
+                refreshCustomersTable();
+                clearCustomerForm();
             }
 
         } catch (RuntimeException exception) {
             showResult(
-                    false,
-                    "",
-                    exception.getMessage()
+                false,
+                "",
+                exception.getMessage()
             );
         }
-    }//GEN-LAST:event_btnAddPromo29ActionPerformed
+    }//GEN-LAST:event_btnAddPromo23ActionPerformed
 
-    private void btnAddPromo30ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo30ActionPerformed
+    private void btnAddPromo22ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo22ActionPerformed
         try {
-            showResult(reservationController.cancelReservation(selectedId(tblProducts8, jTextField26)), "Reserva cancelada.", "No se pudo cancelar la reserva.");
-            refreshReservationsTable();
-            refreshReportTable();
-        } catch (RuntimeException exception) {
-            showResult(false, "", exception.getMessage());
-        }
-    }//GEN-LAST:event_btnAddPromo30ActionPerformed
+            Customer customer = new Customer(
+                readInt(jTextField14, "ID"),
+                jTextField15.getText().trim(),
+                jTextField16.getText().trim(),
+                jTextField17.getText().trim(),
+                jTextField18.getText().trim()
+            );
 
-    private void btnAddPromo31ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo31ActionPerformed
-        try {
-            showResult(reservationController.completeReservation(selectedId(tblProducts8, jTextField26)), "Reserva completada.", "Solo se puede completar una reserva confirmada.");
-            refreshReservationsTable();
-            refreshReportTable();
-        } catch (RuntimeException exception) {
-            showResult(false, "", exception.getMessage());
-        }
-    }//GEN-LAST:event_btnAddPromo31ActionPerformed
+            boolean updated
+            = customerController
+            .updateCustomer(customer);
 
-    private void btnAddPromo32ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo32ActionPerformed
-        try {
-            showResult(reservationController.removeReservation(selectedId(tblProducts8, jTextField26)), "Reserva eliminada.", "Solo se pueden eliminar reservas canceladas.");
-            refreshReservationsTable();
-            refreshReportTable();
-        } catch (RuntimeException exception) {
-            showResult(false, "", exception.getMessage());
-        }
-    }//GEN-LAST:event_btnAddPromo32ActionPerformed
+            showResult(
+                updated,
+                "Cliente actualizado correctamente.",
+                "No se pudo actualizar el cliente."
+            );
 
-    private void jTextField26ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField26ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jTextField26ActionPerformed
-
-    private void btnAddPromo34ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo34ActionPerformed
-        jTextField29.setText("");
-        if (cmbPaymentReservation.getItemCount() > 0) {
-            cmbPaymentReservation.setSelectedIndex(0);
-        }
-        paymentDateSelector.setLocalDate(LocalDate.now());
-        jTextField33.setText("");
-        jTextField38.setText("");
-        tblProducts9.clearSelection();
-    }//GEN-LAST:event_btnAddPromo34ActionPerformed
-
-    private void btnAddPromo35ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo35ActionPerformed
-      try {
-            int paymentId = paymentController.getPayments().stream()
-                    .mapToInt(Payment::getId)
-                    .max()
-                    .orElse(0) + 1;
-
-            ec.edu.espe.eurotoldo.model.options.EventOption selectedRes =
-                    (ec.edu.espe.eurotoldo.model.options.EventOption) cmbPaymentReservation.getSelectedItem();
-            if (selectedRes == null) {
-                showResult(false, "", "Seleccione una reserva de la lista.");
-                return;
+            if (updated) {
+                refreshCustomersTable();
+                clearCustomerForm();
             }
-            int reservationId = selectedRes.getId();
-            
-            double amount = readDouble(jTextField33, "Monto");
-            boolean saved;
-            if ("Transferencia".equals(String.valueOf(jComboBox8.getSelectedItem()))) {
-                saved = paymentController.addTransferPayment(paymentId, reservationId, amount, String.valueOf(jComboBox7.getSelectedItem()), jTextField38.getText().trim());
-            } else {
-                String receivedBy = jTextField38.getText().trim().isEmpty() ? "Administrador" : jTextField38.getText().trim();
-                saved = paymentController.addCashPayment(paymentId, reservationId, amount, receivedBy);
-            }
-            showResult(saved, "Pago registrado con ID " + paymentId + ".", "No se pudo registrar el pago. Verifique reserva y monto.");
+
+        } catch (RuntimeException exception) {
+            showResult(
+                false,
+                "",
+                exception.getMessage()
+            );
+        }
+    }//GEN-LAST:event_btnAddPromo22ActionPerformed
+
+    private void btnAddPromo21ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo21ActionPerformed
+        try {
+            int nextId = customerController.getCustomers().stream()
+            .mapToInt(Customer::getId)
+            .max()
+            .orElse(0) + 1;
+
+            Customer customer = new Customer(
+                nextId,
+                jTextField15.getText().trim(),
+                jTextField16.getText().trim(),
+                jTextField17.getText().trim(),
+                jTextField18.getText().trim()
+            );
+
+            boolean saved = customerController.addCustomer(customer);
+
+            showResult(
+                saved,
+                "Cliente guardado correctamente.",
+                "No se pudo guardar el cliente."
+            );
+
             if (saved) {
-                paymentController.loadPayments();
-                refreshPaymentsTable();
-                refreshReportTable();
-                btnAddPromo34ActionPerformed(evt);
+                customerController.loadCustomers();
+                refreshCustomersTable();
+                refreshOptionCombos();
+                clearCustomerForm();
             }
+
+        } catch (RuntimeException exception) {
+            showResult(
+                false,
+                "",
+                exception.getMessage()
+            );
+        }
+    }//GEN-LAST:event_btnAddPromo21ActionPerformed
+
+    private void btnAddPromo20ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo20ActionPerformed
+        clearCustomerForm();
+    }//GEN-LAST:event_btnAddPromo20ActionPerformed
+
+    private void jTextField11ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField11ActionPerformed
+
+    }//GEN-LAST:event_jTextField11ActionPerformed
+
+    private void btnAddPromo19ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo19ActionPerformed
+        try {
+            Category category = findCategoryById(selectedId(tblProducts4, jTextField11));
+            showResult(category != null && categories.remove(category), "Categoria eliminada.", "No se pudo eliminar la categoria.");
+            refreshCategoriesTable();
         } catch (RuntimeException exception) {
             showResult(false, "", exception.getMessage());
         }
-    }//GEN-LAST:event_btnAddPromo35ActionPerformed
+    }//GEN-LAST:event_btnAddPromo19ActionPerformed
 
-    private void btnAddPromo36ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo36ActionPerformed
+    private void btnAddPromo18ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo18ActionPerformed
         try {
-            showResult(paymentController.removePayment(selectedId(tblProducts9, jTextField29)), "Pago eliminado.", "No se pudo eliminar el pago.");
-            refreshPaymentsTable();
-            refreshReportTable();
-        } catch (RuntimeException exception) {
-            showResult(false, "", exception.getMessage());
-        }
-    }//GEN-LAST:event_btnAddPromo36ActionPerformed
-
-    private void btnAddPromo37ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo37ActionPerformed
-        try {
-            ec.edu.espe.eurotoldo.model.options.EventOption selectedRes =
-                    (ec.edu.espe.eurotoldo.model.options.EventOption) cmbPaymentReservation.getSelectedItem();
-            if (selectedRes == null) {
-                showResult(false, "", "Seleccione una reserva de la lista.");
+            Category category = findCategoryById(selectedId(tblProducts4, jTextField11));
+            if (category == null) {
+                showResult(false, "", "Seleccione una categoria.");
                 return;
             }
-            int reservationId = selectedRes.getId();
-            
-            double paid = paymentController.calculatePaidAmount(reservationId);
-            double balance = paymentController.calculateBalance(reservationId);
-            jTextField36.setText(String.valueOf(paid));
-            jTextField37.setText(String.valueOf(balance));
-            JOptionPane.showMessageDialog(this, "Pagado: " + paid + "\nSaldo pendiente: " + balance, "Saldo de reserva", JOptionPane.INFORMATION_MESSAGE);
+            category.setName(jTextField12.getText().trim());
+            category.setDescription(jTextField13.getText().trim());
+            refreshCategoriesTable();
+            showResult(true, "Categoria actualizada.", "");
         } catch (RuntimeException exception) {
             showResult(false, "", exception.getMessage());
         }
-    }//GEN-LAST:event_btnAddPromo37ActionPerformed
+    }//GEN-LAST:event_btnAddPromo18ActionPerformed
 
-    private void jTextField29ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField29ActionPerformed
+    private void btnAddPromo17ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo17ActionPerformed
+        try {
+            int id = readInt(jTextField11, "ID de categoria");
+            if (findCategoryById(id) != null) {
+                showResult(false, "", "Ya existe una categoria con ese ID.");
+                return;
+            }
+            categories.add(new Category(id, jTextField12.getText().trim(), jTextField13.getText().trim()));
+            refreshCategoriesTable();
+            showResult(true, "Categoria guardada.", "");
+        } catch (RuntimeException exception) {
+            showResult(false, "", exception.getMessage());
+        }
+    }//GEN-LAST:event_btnAddPromo17ActionPerformed
+
+    private void btnAddPromo16ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo16ActionPerformed
+        jTextField11.setText("");
+        jTextField12.setText("");
+        jTextField13.setText("");
+        tblProducts4.clearSelection();
+    }//GEN-LAST:event_btnAddPromo16ActionPerformed
+
+    private void btnAddPromo13ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo13ActionPerformed
+        try {
+            int id = selectedId(tblProducts3, jTextField6);
+            int quantity = readInt(jTextField10, "Cantidad");
+            showResult(equipmentController.releaseEquipment(id, quantity), "Equipo liberado.", "No se pudo liberar esa cantidad.");
+            refreshEquipmentTable();
+        } catch (RuntimeException exception) {
+            showResult(false, "", exception.getMessage());
+        }
+    }//GEN-LAST:event_btnAddPromo13ActionPerformed
+
+    private void jTextField6ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField6ActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jTextField29ActionPerformed
+    }//GEN-LAST:event_jTextField6ActionPerformed
 
-    private void jTextField36ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField36ActionPerformed
+    private void btnAddPromo12ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo12ActionPerformed
+        try {
+            showResult(equipmentController.removeEquipment(selectedId(tblProducts3, jTextField6)), "Equipo eliminado.", "No se pudo eliminar el equipo.");
+            refreshEquipmentTable();
+        } catch (RuntimeException exception) {
+            showResult(false, "", exception.getMessage());
+        }
+    }//GEN-LAST:event_btnAddPromo12ActionPerformed
+
+    private void btnAddPromo11ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo11ActionPerformed
+        try {
+            int id = selectedId(tblProducts3, jTextField6);
+            if (!equipmentController.removeEquipment(id)) {
+                showResult(false, "", "No se pudo localizar el equipo para editarlo.");
+                return;
+            }
+            btnAddPromo10ActionPerformed(evt);
+        } catch (RuntimeException exception) {
+            showResult(false, "", exception.getMessage());
+        }
+    }//GEN-LAST:event_btnAddPromo11ActionPerformed
+
+    private void btnAddPromo10ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo10ActionPerformed
+        try {
+            int id = jTextField6.getText().trim().isEmpty()
+            ? equipmentController.getEquipmentList().stream()
+            .mapToInt(Equipment::getId)
+            .max()
+            .orElse(0) + 1
+            : Integer.parseInt(jTextField6.getText().trim());
+
+            String name = jTextField7.getText().trim();
+            String categoryName = String.valueOf(jComboBox2.getSelectedItem());
+            Category category = findCategoryByName(categoryName);
+            if (category == null) {
+                category = new Category(categories.size() + 1, categoryName, categoryName);
+                categories.add(category);
+            }
+            Equipment equipment = new Equipment(id, name, category, readDouble(jTextField8, "Precio"), readInt(jTextField9, "Cantidad total"));
+            equipment.setAvailableQuantity(readInt(jTextField10, "Cantidad disponible"));
+            boolean saved = equipmentController.addEquipment(equipment);
+            showResult(saved, "Equipo guardado.", "No se pudo guardar el equipo.");
+            if (saved) {
+                equipmentController.loadEquipment();
+                refreshEquipmentTable();
+                refreshOptionCombos();
+                btnAddPromo9ActionPerformed(evt);
+            }
+        } catch (RuntimeException exception) {
+            showResult(false, "", exception.getMessage());
+        }
+    }//GEN-LAST:event_btnAddPromo10ActionPerformed
+
+    private void btnAddPromo9ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo9ActionPerformed
+        jTextField6.setText("");
+        jTextField7.setText("");
+        jTextField8.setText("");
+        jTextField9.setText("");
+        jTextField10.setText("");
+        tblProducts3.clearSelection();
+    }//GEN-LAST:event_btnAddPromo9ActionPerformed
+
+    private void btnAddPromo8ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo8ActionPerformed
+        try {
+            int id = selectedId(tblProducts3, jTextField6);
+            int quantity = readInt(jTextField10, "Cantidad");
+            showResult(equipmentController.reserveEquipment(id, quantity), "Equipo reservado.", "No hay unidades disponibles o el equipo no existe.");
+            refreshEquipmentTable();
+        } catch (RuntimeException exception) {
+            showResult(false, "", exception.getMessage());
+        }
+    }//GEN-LAST:event_btnAddPromo8ActionPerformed
+
+    private void btnAddPromo4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo4ActionPerformed
+        showResult(equipmentController.exportEquipmentReport("equipos-eurotoldo.csv"), "Reporte de equipos exportado como equipos-eurotoldo.csv.", "No se pudo exportar el reporte de equipos.");
+    }//GEN-LAST:event_btnAddPromo4ActionPerformed
+
+    private void jTextField1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField1ActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jTextField36ActionPerformed
+    }//GEN-LAST:event_jTextField1ActionPerformed
 
-    private void jTextField34ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField34ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jTextField34ActionPerformed
+    private void btnAddPromo6ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo6ActionPerformed
+        try {
+            showResult(eventController.removeEvent(selectedId(tblProducts2, jTextField1)), "Evento eliminado.", "No se pudo eliminar el evento.");
+            refreshEventsTable();
+            refreshEventChoices();
+        } catch (RuntimeException exception) {
+            showResult(false, "", exception.getMessage());
+        }
+    }//GEN-LAST:event_btnAddPromo6ActionPerformed
 
-    private void btnAddPromo40ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo40ActionPerformed
-        exportCurrentReport();
-    }//GEN-LAST:event_btnAddPromo40ActionPerformed
+    private void btnAddPromo7ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo7ActionPerformed
+        try {
+            showResult(eventController.updateEvent(eventFromForm()), "Evento actualizado.", "No se pudo actualizar el evento.");
+            refreshEventsTable();
+            refreshEventChoices();
+        } catch (RuntimeException exception) {
+            showResult(false, "", exception.getMessage());
+        }
+    }//GEN-LAST:event_btnAddPromo7ActionPerformed
 
-    private void btnAddPromo39ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo39ActionPerformed
-        ((DefaultTableModel) tblProducts10.getModel()).setRowCount(0);
-    }//GEN-LAST:event_btnAddPromo39ActionPerformed
+    private void btnAddPromo5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo5ActionPerformed
+        try {
+            showResult(eventController.addEvent(eventFromForm()), "Evento guardado.", "No se pudo guardar el evento. Verifique que el ID no exista.");
+            refreshEventsTable();
+            refreshEventChoices();
+        } catch (RuntimeException exception) {
+            showResult(false, "", exception.getMessage());
+        }
+    }//GEN-LAST:event_btnAddPromo5ActionPerformed
 
-    private void btnAddPromo38ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo38ActionPerformed
-        tabMain.setSelectedIndex(0);
-    }//GEN-LAST:event_btnAddPromo38ActionPerformed
+    private void btnAddPromo3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo3ActionPerformed
+        jTextField1.setText("");
+        jTextField2.setText("");
+        jTextField3.setText("");
+        eventStartDateSelector.setLocalDate(LocalDate.now());
+        eventEndDateSelector.setLocalDate(LocalDate.now());
+        updateCrudButtonsState(false, btnAddPromo5, btnAddPromo7, btnAddPromo6);
+        tblProducts2.clearSelection();
+    }//GEN-LAST:event_btnAddPromo3ActionPerformed
 
-    private void jComboBox9ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jComboBox9ActionPerformed
-        refreshReportTable();
-    }//GEN-LAST:event_jComboBox9ActionPerformed
+    private void btnAddPromo2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo2ActionPerformed
+        try {
+            Event event = eventFromSelection();
+            showResult(event != null && eventController.markSetupCompleted(event.getId()), "Montaje marcado como completado.", "Seleccione un evento valido.");
+            refreshEventsTable();
+        } catch (RuntimeException exception) {
+            showResult(false, "", exception.getMessage());
+        }
+    }//GEN-LAST:event_btnAddPromo2ActionPerformed
+
+    private void btnAddPromo1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo1ActionPerformed
+        try {
+            Event event = eventFromSelection();
+            showResult(event != null && eventController.markPickupCompleted(event.getId()), "Retiro marcado como completado.", "Primero seleccione un evento con montaje completado.");
+            refreshEventsTable();
+        } catch (RuntimeException exception) {
+            showResult(false, "", exception.getMessage());
+        }
+    }//GEN-LAST:event_btnAddPromo1ActionPerformed
 
     /**
      * @param args the command line arguments

@@ -13,23 +13,68 @@ import javax.swing.SwingWorker;
 public class FrmLogin extends javax.swing.JFrame {
     private final AuthApiClient authApiClient = new AuthApiClient();
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FrmLogin.class.getName());
-
+    private javax.swing.JCheckBox chkShowPassword;
+    private char defaultEchoChar;
     /**
      * Creates new form FrmLogin
      */
     public FrmLogin() {
         initComponents();
+        setTitle("Eurotoldo - Iniciar sesión");
         setLocationRelativeTo(null);
 
         lblPass.setText("Contraseña:");
         btnLogin.setText("INICIAR SESIÓN");
-        lblStoreStatus.setText(
-                "Eurotoldo v0.9.2 · MongoDB"
-        );
-
+        lblStoreStatus.setText("Eurotoldo v0.9.4 · MongoDB");
         getRootPane().setDefaultButton(btnLogin);
-    }
 
+        configureModernLogin();
+    }
+    
+    private void configureModernLogin() {
+        defaultEchoChar = txtPassword.getEchoChar();
+
+        // Fondo claro en ventana y tarjeta blanca en el panel derecho
+        getContentPane().setBackground(ec.edu.espe.eurotoldo.view.theme.AppColors.BACKGROUND);
+        pnlHeader.setBackground(ec.edu.espe.eurotoldo.view.theme.AppColors.NAVY);
+        pnlBody.setBackground(ec.edu.espe.eurotoldo.view.theme.AppColors.SURFACE);
+        pnlBody.setBorder(javax.swing.BorderFactory.createCompoundBorder(
+                javax.swing.BorderFactory.createLineBorder(ec.edu.espe.eurotoldo.view.theme.AppColors.BORDER, 1),
+                javax.swing.BorderFactory.createEmptyBorder(16, 20, 16, 20)
+        ));
+
+        javax.swing.JLabel lblTitle = new javax.swing.JLabel("Iniciar sesión");
+        lblTitle.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 22));
+        lblTitle.setForeground(ec.edu.espe.eurotoldo.view.theme.AppColors.NAVY);
+        lblTitle.setBounds(65, 22, 350, 28);
+
+        javax.swing.JLabel lblSubtitle = new javax.swing.JLabel("Ingrese sus credenciales para acceder al sistema.");
+        lblSubtitle.setFont(new java.awt.Font("Segoe UI", java.awt.Font.PLAIN, 12));
+        lblSubtitle.setForeground(ec.edu.espe.eurotoldo.view.theme.AppColors.TEXT_MUTED);
+        lblSubtitle.setBounds(65, 50, 350, 20);
+
+        pnlBody.add(lblTitle);
+        pnlBody.add(lblSubtitle);
+
+        checkbox1.setVisible(false);
+        chkShowPassword = new javax.swing.JCheckBox("Mostrar contraseña");
+        chkShowPassword.setFont(new java.awt.Font("Segoe UI", java.awt.Font.PLAIN, 12));
+        chkShowPassword.setForeground(ec.edu.espe.eurotoldo.view.theme.AppColors.TEXT);
+        chkShowPassword.setOpaque(false);
+        chkShowPassword.setBounds(65, 224, 220, 24);
+        chkShowPassword.addActionListener(e ->
+                txtPassword.setEchoChar(chkShowPassword.isSelected() ? (char) 0 : defaultEchoChar)
+        );
+        pnlBody.add(chkShowPassword);
+
+        btnLogin.setBackground(ec.edu.espe.eurotoldo.view.theme.AppColors.PRIMARY);
+        btnLogin.setForeground(java.awt.Color.WHITE);
+        btnLogin.setFocusPainted(false);
+        btnLogin.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
+        
+        javax.swing.SwingUtilities.invokeLater(() -> txtUsername.requestFocusInWindow());
+    }
+    
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -72,7 +117,7 @@ public class FrmLogin extends javax.swing.JFrame {
             .addGroup(pnlHeaderLayout.createSequentialGroup()
                 .addGap(103, 103, 103)
                 .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 129, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addContainerGap(138, Short.MAX_VALUE))
         );
 
         pnlBody.setBackground(new java.awt.Color(241, 247, 252));
@@ -107,6 +152,9 @@ public class FrmLogin extends javax.swing.JFrame {
         pnlBodyLayout.setHorizontalGroup(
             pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlBodyLayout.createSequentialGroup()
+                .addComponent(lblStoreStatus)
+                .addGap(0, 0, Short.MAX_VALUE))
+            .addGroup(pnlBodyLayout.createSequentialGroup()
                 .addGap(45, 45, 45)
                 .addGroup(pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                     .addComponent(lblUser)
@@ -115,9 +163,6 @@ public class FrmLogin extends javax.swing.JFrame {
                     .addComponent(txtPassword)
                     .addComponent(btnLogin, javax.swing.GroupLayout.DEFAULT_SIZE, 350, Short.MAX_VALUE))
                 .addContainerGap(86, Short.MAX_VALUE))
-            .addGroup(pnlBodyLayout.createSequentialGroup()
-                .addComponent(lblStoreStatus)
-                .addGap(0, 0, Short.MAX_VALUE))
         );
         pnlBodyLayout.setVerticalGroup(
             pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -130,9 +175,9 @@ public class FrmLogin extends javax.swing.JFrame {
                 .addComponent(lblPass)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(txtPassword, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(24, 24, 24)
+                .addGap(45, 45, 45)
                 .addComponent(btnLogin, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 83, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addComponent(lblStoreStatus))
         );
 
@@ -149,10 +194,12 @@ public class FrmLogin extends javax.swing.JFrame {
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(pnlHeader, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(pnlBody, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addComponent(pnlHeader, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addContainerGap())
+            .addGroup(layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(pnlBody, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addGap(17, 17, 17))
         );
 
         pack();
@@ -273,8 +320,8 @@ public class FrmLogin extends javax.swing.JFrame {
      */
     public static void main(String args[]) {
         
-       ec.edu.espe.eurotoldo.view.theme.EurotoldoTheme.install();
-        java.awt.EventQueue.invokeLater(() -> new FrmAdminDashboard().setVisible(true));
+         ec.edu.espe.eurotoldo.view.theme.EurotoldoTheme.install();
+        java.awt.EventQueue.invokeLater(() -> new FrmLogin().setVisible(true));
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
