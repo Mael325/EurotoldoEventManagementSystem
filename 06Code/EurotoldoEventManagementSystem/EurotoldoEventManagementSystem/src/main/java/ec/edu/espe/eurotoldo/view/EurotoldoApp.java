@@ -13,7 +13,8 @@ public final class EurotoldoApp {
         configureLookAndFeel();
 
         SwingUtilities.invokeLater(() -> {
-
+            
+            ec.edu.espe.eurotoldo.view.theme.EurotoldoTheme.install();
             FrmSplash splash = new FrmSplash();
             splash.setVisible(true);
         });
