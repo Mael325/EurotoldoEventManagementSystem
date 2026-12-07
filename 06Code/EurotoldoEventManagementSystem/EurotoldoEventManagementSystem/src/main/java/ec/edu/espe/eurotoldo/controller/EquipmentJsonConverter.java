@@ -2,6 +2,7 @@ package ec.edu.espe.eurotoldo.controller;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
+import java.util.Locale;
 import ec.edu.espe.eurotoldo.model.Chair;
 import ec.edu.espe.eurotoldo.model.Chandelier;
 import ec.edu.espe.eurotoldo.model.Equipment;
@@ -30,7 +31,8 @@ public class EquipmentJsonConverter {
 
         equipmentJson.addProperty(
                 "equipmentType",
-                equipment.getEquipmentType()
+                "General Equipment".equals(equipment.getEquipmentType())
+                        ? "GENERAL" : equipment.getEquipmentType().toUpperCase(Locale.ROOT)
         );
 
         return equipmentJson;
@@ -39,52 +41,17 @@ public class EquipmentJsonConverter {
     public Equipment equipmentFromJson(
             JsonObject equipmentJson) {
 
-        String equipmentType = "General Equipment";
-
-        if (equipmentJson.has("equipmentType")) {
-
-            equipmentType = equipmentJson
-                    .get("equipmentType")
-                    .getAsString();
-        }
-
-        Equipment equipment;
-
-        if ("Tent".equals(equipmentType)) {
-
-            equipment = gson.fromJson(
-                    equipmentJson,
-                    Tent.class
-            );
-
-        } else if ("Chair".equals(equipmentType)) {
-
-            equipment = gson.fromJson(
-                    equipmentJson,
-                    Chair.class
-            );
-
-        } else if ("Table".equals(equipmentType)) {
-
-            equipment = gson.fromJson(
-                    equipmentJson,
-                    Table.class
-            );
-
-        } else if ("Chandelier".equals(equipmentType)) {
-
-            equipment = gson.fromJson(
-                    equipmentJson,
-                    Chandelier.class
-            );
-
-        } else {
-
-            equipment = gson.fromJson(
-                    equipmentJson,
-                    Equipment.class
-            );
-        }
+        var type = equipmentJson.get("equipmentType");
+        String equipmentType = type == null || type.isJsonNull()
+                ? "GENERAL" : type.getAsString().trim().toUpperCase(Locale.ROOT);
+        Class<? extends Equipment> equipmentClass = switch (equipmentType) {
+            case "TENT" -> Tent.class;
+            case "CHAIR" -> Chair.class;
+            case "TABLE" -> Table.class;
+            case "CHANDELIER" -> Chandelier.class;
+            default -> Equipment.class;
+        };
+        Equipment equipment = gson.fromJson(equipmentJson, equipmentClass);
 
         if (!equipmentJson.has("availableQuantity")) {
 

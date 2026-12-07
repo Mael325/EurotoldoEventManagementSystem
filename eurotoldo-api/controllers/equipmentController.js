@@ -15,6 +15,18 @@ function parseId(value) {
     return id;
 }
 
+const specifications = new Map([
+    ["GENERAL", {}],
+    ["TENT", { size: "text", capacity: "integer", material: "text" }],
+    ["CHAIR", { material: "text", color: "text" }],
+    ["TABLE", { shape: "text", capacity: "integer" }],
+    ["CHANDELIER", { material: "text", numberOfLights: "integer" }]
+]);
+
+const detailFields = [...new Set(
+    [...specifications.values()].flatMap(spec => Object.keys(spec))
+)];
+
 function prepareEquipment(body, id) {
     if (body === null
             || typeof body !== "object"
@@ -48,6 +60,25 @@ function prepareEquipment(body, id) {
         totalQuantity,
         availableQuantity
     };
+
+    const rawType = body.equipmentType ?? "GENERAL";
+    if (typeof rawType !== "string") return null;
+    const type = rawType.trim().toUpperCase();
+    equipment.equipmentType = type === "GENERAL EQUIPMENT" ? "GENERAL" : type;
+    const spec = specifications.get(equipment.equipmentType);
+    if (!spec) return null;
+
+    for (const key of detailFields) delete equipment[key];
+    for (const [key, kind] of Object.entries(spec)) {
+        const value = body[key];
+        if (kind === "integer") {
+            if (!Number.isSafeInteger(value) || value <= 0) return null;
+            equipment[key] = value;
+        } else {
+            if (typeof value !== "string" || !value.trim()) return null;
+            equipment[key] = value.trim();
+        }
+    }
 
     delete equipment._id;
 
@@ -168,7 +199,9 @@ async function updateEquipment(request, response) {
         const result = await getEquipmentCollection(request)
                 .updateOne(
                     { id },
-                    { $set: equipment }
+                    { $set: equipment, $unset: Object.fromEntries(
+                        detailFields.filter(key => !(key in equipment)).map(key => [key, ""])
+                    ) }
                 );
 
         if (result.matchedCount === 0) {
