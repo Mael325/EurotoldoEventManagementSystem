@@ -31,21 +31,13 @@ public class EquipmentController {
             return false;
         }
 
-        inventory.setEquipmentList(new ArrayList<>());
-
+        Inventory refreshed = new Inventory();
         for (Equipment equipment : loadedEquipment) {
-
-            if (!isValid(equipment)
-                    || !inventory.addEquipment(equipment)) {
-
-                inventory.setEquipmentList(
-                        new ArrayList<>()
-                );
-
+            if (!isValid(equipment) || !refreshed.addEquipment(equipment)) {
                 return false;
             }
         }
-
+        inventory.setEquipmentList(refreshed.getEquipmentList());
         return true;
     }
 
@@ -113,11 +105,20 @@ public class EquipmentController {
         return false;
     }
 
+    public boolean updateEquipment(Equipment replacement) {
+        if (!isValid(replacement)) return false;
+        ArrayList<Equipment> items = inventory.getEquipmentList();
+        Equipment previous = findEquipmentById(replacement.getId());
+        if (previous == null || !apiClient.updateEquipment(replacement)) return false;
+        items.set(items.indexOf(previous), replacement);
+        return true;
+    }
+
     public boolean removeEquipment(int id) {
 
         Equipment equipment = findEquipmentById(id);
 
-        if (equipment == null) {
+        if (equipment == null || equipment.getAvailableQuantity() != equipment.getTotalQuantity()) {
             return false;
         }
 

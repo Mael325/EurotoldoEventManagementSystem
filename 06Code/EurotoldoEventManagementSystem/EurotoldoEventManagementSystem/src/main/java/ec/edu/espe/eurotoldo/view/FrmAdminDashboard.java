@@ -45,6 +45,7 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
     private final ReservationController reservationController = new ReservationController(quoteController, equipmentController);
     private final PaymentController paymentController = new PaymentController(reservationController);
     private final ArrayList<Category> categories = new ArrayList<>();
+    private final EquipmentCatalogPanel catalog;
     private Quote selectedQuote;
     private ec.edu.espe.eurotoldo.view.components.DateSelector eventStartDateSelector;
     private ec.edu.espe.eurotoldo.view.components.DateSelector eventEndDateSelector;
@@ -81,6 +82,12 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         configureCustomerTable();
         configureReservationView();
         configureReportsView();
+        catalog = new EquipmentCatalogPanel(equipmentController, categories, () -> {
+            refreshEquipmentTable();
+            refreshOptionCombos();
+            refreshReportTable();
+        });
+        tabMain.setComponentAt(tabMain.indexOfComponent(pnlEquipment), catalog);
         loadInitialData();
     }
 
@@ -2308,6 +2315,10 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         }
 
         tabMain.setSelectedIndex(index);
+        if (tabMain.getSelectedComponent() == catalog) {
+            catalog.refreshCategories();
+            catalog.refresh();
+        }
 
         setTitle(
                 "Eurotoldo - "
@@ -3128,10 +3139,12 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
                 equipment.getRentalPrice(), equipment.getTotalQuantity(), equipment.getAvailableQuantity()
             });
             if (findCategoryByName(category) == null && !category.isBlank()) {
-                categories.add(new Category(categories.size() + 1, category, category));
+                categories.add(equipment.getCategory());
             }
         }
         refreshCategoriesTable();
+        catalog.refreshCategories();
+        catalog.refresh();
     }
 
     private void refreshCustomersTable() {
