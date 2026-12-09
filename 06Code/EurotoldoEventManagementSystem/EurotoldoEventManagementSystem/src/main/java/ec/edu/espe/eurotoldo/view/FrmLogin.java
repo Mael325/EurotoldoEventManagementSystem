@@ -25,10 +25,11 @@ public class FrmLogin extends javax.swing.JFrame {
 
         lblPass.setText("Contraseña:");
         btnLogin.setText("INICIAR SESIÓN");
-        lblStoreStatus.setText("Eurotoldo v0.9.4 · MongoDB");
+        lblStoreStatus.setText("Eurotoldo v1.0.0 · MongoDB");
         getRootPane().setDefaultButton(btnLogin);
 
         configureModernLogin();
+        checkApiConnection();
     }
     
     private void configureModernLogin() {
@@ -72,6 +73,50 @@ public class FrmLogin extends javax.swing.JFrame {
         btnLogin.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
         
         javax.swing.SwingUtilities.invokeLater(() -> txtUsername.requestFocusInWindow());
+    }
+
+    private void checkApiConnection() {
+        lblStoreStatus.setText("Comprobando conexión con MongoDB...");
+        lblStoreStatus.setForeground(
+                ec.edu.espe.eurotoldo.view.theme.AppColors.TEXT_MUTED
+        );
+
+        SwingWorker<Boolean, Void> worker = new SwingWorker<>() {
+            @Override
+            protected Boolean doInBackground() {
+                return authApiClient.isApiAvailable();
+            }
+
+            @Override
+            protected void done() {
+                if (!btnLogin.isEnabled()) {
+                    return;
+                }
+
+                try {
+                    boolean connected = get();
+                    lblStoreStatus.setText(
+                            connected
+                                    ? "● API y MongoDB conectados"
+                                    : "● API desconectada: ejecute npm start"
+                    );
+                    lblStoreStatus.setForeground(
+                            connected
+                                    ? ec.edu.espe.eurotoldo.view.theme.AppColors.SUCCESS
+                                    : ec.edu.espe.eurotoldo.view.theme.AppColors.DANGER
+                    );
+                } catch (Exception exception) {
+                    lblStoreStatus.setText(
+                            "● API desconectada: ejecute npm start"
+                    );
+                    lblStoreStatus.setForeground(
+                            ec.edu.espe.eurotoldo.view.theme.AppColors.DANGER
+                    );
+                }
+            }
+        };
+
+        worker.execute();
     }
     
     /**
@@ -144,7 +189,7 @@ public class FrmLogin extends javax.swing.JFrame {
         lblStoreStatus.setFont(new java.awt.Font("Segoe UI", 0, 11)); // NOI18N
         lblStoreStatus.setForeground(new java.awt.Color(204, 204, 204));
         lblStoreStatus.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        lblStoreStatus.setText("Eurotoldo v.0.9.0");
+        lblStoreStatus.setText("Eurotoldo v1.0.0 · MongoDB");
 
         javax.swing.GroupLayout pnlBodyLayout = new javax.swing.GroupLayout(pnlBody);
         pnlBody.setLayout(pnlBodyLayout);

@@ -14,6 +14,8 @@ import java.util.Arrays;
  */
 public class AuthApiClient extends ApiClient {
 
+    private static final String API_URL
+            = "http://localhost:3000/";
     private static final String LOGIN_URL
             = "http://localhost:3000/api/auth/login";
 
@@ -149,6 +151,17 @@ public class AuthApiClient extends ApiClient {
             plainPassword = null;
             clearPassword(password);
         }
+    }
+
+    public boolean isApiAvailable() {
+        ApiResponse response = sendRequest(
+                "GET",
+                API_URL,
+                null
+        );
+
+        return response != null
+                && response.getStatusCode() == 200;
     }
 
     public String getLastMessage() {
