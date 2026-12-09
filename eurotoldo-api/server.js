@@ -16,14 +16,25 @@ const reservationRoutes = require(
 const quoteRoutes = require("./routes/quoteRoutes");
 
 const paymentRoutes = require("./routes/paymentRoutes");
+const categoryRoutes = require("./routes/categoryRoutes");
+const { authenticateToken } = require("./middleware/authMiddleware");
 
 const app = express();
 const port = process.env.PORT || 3000;
 
 app.use(express.json());
 
-if (!process.env.MONGO_URI) {
-    console.error("No se encontró la dirección de MongoDB.");
+const missingSettings = [
+    "MONGO_URI",
+    "DB_NAME",
+    "JWT_SECRET"
+].filter(name => !process.env[name]?.trim());
+
+if (missingSettings.length > 0) {
+    console.error(
+        "Configuración incompleta en .env. Faltan:",
+        missingSettings.join(", ")
+    );
     process.exit(1);
 }
 
@@ -31,18 +42,20 @@ const client = new MongoClient(process.env.MONGO_URI);
 
 app.get("/", (request, response) => {
     response.json({
-        message: "La API de Eurotoldo está funcionando"
+        status: "ok",
+        message: "La API de Eurotoldo y MongoDB están conectados"
     });
 });
 
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
-app.use("/api/customers", customerRoutes);
-app.use("/api/equipment", equipmentRoutes);
-app.use("/api/events", eventRoutes);
-app.use("/api/reservations", reservationRoutes);
-app.use("/api/quotes", quoteRoutes);
-app.use("/api/payments", paymentRoutes);
+app.use("/api/customers", authenticateToken, customerRoutes);
+app.use("/api/equipment", authenticateToken, equipmentRoutes);
+app.use("/api/events", authenticateToken, eventRoutes);
+app.use("/api/reservations", authenticateToken, reservationRoutes);
+app.use("/api/quotes", authenticateToken, quoteRoutes);
+app.use("/api/payments", authenticateToken, paymentRoutes);
+app.use("/api/categories", authenticateToken, categoryRoutes);
 
 async function startServer() {
     try {
