@@ -12,7 +12,7 @@ import java.util.ArrayList;
 public class QuoteApiClient extends ApiClient {
 
     private static final String QUOTES_URL
-            = "http://localhost:3000/api/quotes";
+            = ApiConfig.endpoint("/api/quotes");
 
     private final QuoteJsonConverter converter;
 

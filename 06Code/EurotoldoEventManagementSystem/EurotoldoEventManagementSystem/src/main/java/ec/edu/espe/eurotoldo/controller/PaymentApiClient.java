@@ -12,7 +12,7 @@ import java.util.ArrayList;
 public class PaymentApiClient extends ApiClient {
 
     private static final String PAYMENTS_URL
-            = "http://localhost:3000/api/payments";
+            = ApiConfig.endpoint("/api/payments");
 
     private final PaymentJsonConverter converter;
 

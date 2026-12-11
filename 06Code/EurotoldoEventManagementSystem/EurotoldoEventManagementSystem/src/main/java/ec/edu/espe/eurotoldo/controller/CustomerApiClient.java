@@ -14,7 +14,7 @@ import java.util.ArrayList;
 public class CustomerApiClient extends ApiClient {
 
     private static final String CUSTOMERS_URL
-            = "http://localhost:3000/api/customers";
+            = ApiConfig.endpoint("/api/customers");
 
     private final Gson gson;
 

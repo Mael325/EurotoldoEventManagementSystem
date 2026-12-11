@@ -1,0 +1,106 @@
+name: Instaladores de Eurotoldo
+on:
+  push:
+    tags: ["instaladores-*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: eurotoldo-api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: eurotoldo-api/package-lock.json
+      - run: npm ci
+      - run: npm test
+
+  paquetes:
+    needs: api
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2022
+            etiqueta: Windows-x64
+          - os: macos-15
+            etiqueta: macOS-arm64
+          - os: macos-15-intel
+            etiqueta: macOS-x64
+    runs-on: ${{ matrix.os }}
+    env:
+      EUROTOLDO_API_URL: ${{ vars.EUROTOLDO_API_URL }}
+      ETIQUETA: ${{ matrix.etiqueta }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Comprobar la dirección de la API pública
+        shell: bash
+        run: python packaging/revisar.py url
+      - name: Preparar WiX 3 en Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $zip = Join-Path $env:RUNNER_TEMP 'wix3.zip'
+          $dir = Join-Path $env:RUNNER_TEMP 'wix3141'
+          Invoke-WebRequest 'https://github.com/wixtoolset/wix3/releases/download/wix3141rtm/wix314-binaries.zip' -OutFile $zip
+          Expand-Archive -LiteralPath $zip -DestinationPath $dir
+          foreach ($cmd in 'candle.exe','light.exe') {
+            if (-not (Test-Path (Join-Path $dir $cmd))) { throw "WiX incompleto: $cmd" }
+          }
+          $dir | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - name: Compilar, probar y reunir dependencias de ejecución
+        shell: bash
+        working-directory: 06Code/EurotoldoEventManagementSystem/EurotoldoEventManagementSystem
+        run: |
+          set -euo pipefail
+          mvn -B -ntp '-Dtest=*Test,!EventControllerTest' clean package org.apache.maven.plugins:maven-dependency-plugin:3.8.1:copy-dependencies -DincludeScope=runtime
+          mkdir -p target/entrada/lib
+          cp target/EurotoldoEventManagementSystem-1.0.0.jar target/entrada/Eurotoldo.jar
+          cp target/dependency/*.jar target/entrada/lib/
+      - name: Verificar manifiesto, dependencias, splash y clase principal
+        shell: bash
+        run: python packaging/revisar.py jar
+      - name: Crear paquete nativo con Java incluido
+        shell: bash
+        working-directory: 06Code/EurotoldoEventManagementSystem/EurotoldoEventManagementSystem
+        run: |
+          set -euo pipefail
+          mkdir -p target/salida target/entrega
+          opciones=(--name Eurotoldo --vendor Eurotoldo --app-version 1.0.0
+            --input target/entrada --main-jar Eurotoldo.jar
+            --main-class ec.edu.espe.eurotoldo.view.EurotoldoApp
+            --java-options "-Deurotoldo.api.url=$EUROTOLDO_API_URL"
+            --add-modules java.se,jdk.crypto.ec,jdk.unsupported --dest target/salida)
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            jpackage --type exe "${opciones[@]}" --win-menu --win-shortcut --win-per-user-install --win-upgrade-uuid 85cd6f15-0efd-4f31-8246-ac81ceaa3dcc
+            test -s target/salida/Eurotoldo-1.0.0.exe
+            cp target/salida/Eurotoldo-1.0.0.exe target/entrega/setup.exe
+          else
+            case "$ETIQUETA:$(uname -m)" in macOS-arm64:arm64|macOS-x64:x86_64) ;; *) echo "Arquitectura no esperada"; exit 1;; esac
+            jpackage --type app-image "${opciones[@]}" --mac-package-identifier ec.edu.espe.eurotoldo
+            test -x target/salida/Eurotoldo.app/Contents/MacOS/Eurotoldo
+            ditto -c -k --sequesterRsrc --keepParent target/salida/Eurotoldo.app "target/entrega/Eurotoldo-$ETIQUETA.zip"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Eurotoldo-${{ matrix.etiqueta }}
+          path: 06Code/EurotoldoEventManagementSystem/EurotoldoEventManagementSystem/target/entrega/*
+          if-no-files-found: error
+          retention-days: 14

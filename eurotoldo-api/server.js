@@ -47,6 +47,15 @@ app.get("/", (request, response) => {
     });
 });
 
+app.get("/health/ready", async (request, response) => {
+    try {
+        await request.app.locals.database.command({ ping: 1 });
+        return response.json({ status: "ok" });
+    } catch {
+        return response.status(503).json({ status: "unavailable" });
+    }
+});
+
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/customers", authenticateToken, customerRoutes);
@@ -71,9 +80,10 @@ async function startServer() {
             `Conectado a MongoDB: ${process.env.DB_NAME}`
         );
 
-        app.listen(port, () => {
+        const host = process.env.ENABLE_LOCAL_SETUP === "true" ? "127.0.0.1" : "0.0.0.0";
+        app.listen(port, host, () => {
             console.log(
-                `API ejecutándose en http://localhost:${port}`
+                `API ejecutándose en http://${host}:${port}`
             );
         });
 

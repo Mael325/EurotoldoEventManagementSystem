@@ -7,7 +7,10 @@ const {
 
 const router = express.Router();
 
-router.post("/setup-manager", setupManager);
+// Bootstrap is opt-in; in that mode the server listens on loopback only.
+if (process.env.ENABLE_LOCAL_SETUP === "true") {
+    router.post("/setup-manager", setupManager);
+}
 router.post("/login", login);
 
 module.exports = router;

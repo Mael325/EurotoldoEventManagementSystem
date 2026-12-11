@@ -18,7 +18,7 @@ import java.util.Arrays;
 public class UserAdminApiClient extends ApiClient {
 
     private static final String USERS_URL
-            = "http://localhost:3000/api/users";
+            = ApiConfig.endpoint("/api/users");
 
     private final Gson gson;
     private String lastMessage;

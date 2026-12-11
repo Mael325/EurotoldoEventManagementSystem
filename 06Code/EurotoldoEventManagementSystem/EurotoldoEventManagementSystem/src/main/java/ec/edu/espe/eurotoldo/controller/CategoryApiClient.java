@@ -14,7 +14,7 @@ import java.util.ArrayList;
 public class CategoryApiClient extends ApiClient {
 
     private static final String CATEGORIES_URL
-            = "http://localhost:3000/api/categories";
+            = ApiConfig.endpoint("/api/categories");
 
     private final Gson gson;
 

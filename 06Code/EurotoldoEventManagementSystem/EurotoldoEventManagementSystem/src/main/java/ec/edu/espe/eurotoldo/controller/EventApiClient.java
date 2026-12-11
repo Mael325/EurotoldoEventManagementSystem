@@ -14,7 +14,7 @@ import java.util.ArrayList;
 public class EventApiClient extends ApiClient {
 
     private static final String EVENTS_URL
-            = "http://localhost:3000/api/events";
+            = ApiConfig.endpoint("/api/events");
 
     private final Gson gson;
 

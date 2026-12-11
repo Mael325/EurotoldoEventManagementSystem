@@ -15,9 +15,9 @@ import java.util.Arrays;
 public class AuthApiClient extends ApiClient {
 
     private static final String API_URL
-            = "http://localhost:3000/";
+            = ApiConfig.endpoint("/health/ready");
     private static final String LOGIN_URL
-            = "http://localhost:3000/api/auth/login";
+            = ApiConfig.endpoint("/api/auth/login");
 
     private final Gson gson;
     private String lastMessage;
