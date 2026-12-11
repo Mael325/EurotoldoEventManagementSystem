@@ -19,7 +19,7 @@ public class Equipment implements Rentable {
     private double rentalPrice;
     private int totalQuantity;
     private int availableQuantity;
-
+    
     public Equipment(int id, String name, Category category,
             int totalQuantity) {
         this(id, name, category, 0.0, totalQuantity);
@@ -96,12 +96,6 @@ public class Equipment implements Rentable {
     }
 
     public void setCategory(Category category) {
-
-        if (category == null) {
-            throw new IllegalArgumentException(
-                    "The equipment category cannot be empty.");
-        }
-
         this.category = category;
     }
 
