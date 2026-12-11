@@ -52,22 +52,27 @@ public class DamageTest {
     }
 
     @Test
-    public void testGetIdError() {
-        assertEquals(55, damage.getId());
+    public void resolvingKeepsReportId() {
+        damage.setStatus("Resuelto");
+        assertEquals(1, damage.getId());
     }
 
     @Test
-    public void testGetQuantityError() {
-        assertEquals(100, damage.getQuantity());
+    public void updatingDescriptionKeepsReportedQuantity() {
+        damage.setDescription("Rotura reparada");
+        assertEquals(2, damage.getQuantity());
     }
 
     @Test
-    public void testGetStatusError() {
+    public void canResolvePendingDamage() {
+        assertEquals("Pendiente", damage.getStatus());
+        damage.setStatus("Resuelto");
         assertEquals("Resuelto", damage.getStatus());
     }
 
     @Test
-    public void testGetReportedDateError() {
-        assertEquals(LocalDate.of(2020, 1, 1), damage.getReportedDate());
+    public void quantityCorrectionPreservesReportDate() {
+        damage.setQuantity(3);
+        assertEquals(LocalDate.of(2026, 5, 10), damage.getReportedDate());
     }
 }

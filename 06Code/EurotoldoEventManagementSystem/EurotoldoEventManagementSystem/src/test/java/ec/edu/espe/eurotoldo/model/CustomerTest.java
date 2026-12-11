@@ -50,22 +50,22 @@ public class CustomerTest {
     }
 
     @Test
-    public void testGetIdError() {
-        assertEquals(99, customer.getId());
+    public void rejectsNegativeId() {
+        assertThrows(IllegalArgumentException.class, () -> customer.setId(-1));
     }
 
     @Test
-    public void testGetNameError() {
-        assertEquals("Pedro Picapiedra", customer.getName());
+    public void rejectsBlankName() {
+        assertThrows(IllegalArgumentException.class, () -> customer.setName(" "));
     }
 
     @Test
-    public void testGetEmailError() {
-        assertEquals("falso@test.com", customer.getEmail());
+    public void rejectsMalformedEmail() {
+        assertThrows(IllegalArgumentException.class, () -> customer.setEmail("sin-arroba"));
     }
 
     @Test
-    public void testGetCityError() {
-        assertEquals("Cuenca", customer.getCity());
+    public void rejectsMissingCity() {
+        assertThrows(IllegalArgumentException.class, () -> customer.setCity(null));
     }
 }

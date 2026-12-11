@@ -51,22 +51,25 @@ public class CategoryTest {
     }
 
     @Test
-    public void testGetIdError() {
-        assertEquals(100, category.getId());
+    public void renamingPreservesId() {
+        category.setName("Sillas");
+        assertEquals(1, category.getId());
     }
 
     @Test
-    public void testGetNameError() {
-        assertEquals("Invalido", category.getName());
+    public void updatingDescriptionPreservesName() {
+        category.setDescription("Para exteriores");
+        assertEquals("Estructuras", category.getName());
     }
 
     @Test
-    public void testGetDescriptionError() {
-        assertEquals("Otra descripcion", category.getDescription());
+    public void renamingPreservesDescription() {
+        category.setName("Carpas");
+        assertEquals("Carpas de gran tamano", category.getDescription());
     }
 
     @Test
-    public void testToStringError() {
-        assertEquals("CategoryNull", category.toString());
+    public void descriptionIsIncludedInSummary() {
+        assertTrue(category.toString().contains(category.getDescription()));
     }
 }

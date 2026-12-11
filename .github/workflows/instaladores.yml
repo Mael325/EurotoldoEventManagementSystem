@@ -1,6 +1,7 @@
 name: Instaladores de Eurotoldo
 on:
   push:
+    branches: ["entrega/instaladores"]
     tags: ["instaladores-*"]
   workflow_dispatch:
 
@@ -70,10 +71,9 @@ jobs:
         working-directory: 06Code/EurotoldoEventManagementSystem/EurotoldoEventManagementSystem
         run: |
           set -euo pipefail
-          mvn -B -ntp '-Dtest=*Test,!EventControllerTest' clean package org.apache.maven.plugins:maven-dependency-plugin:3.8.1:copy-dependencies -DincludeScope=runtime
-          mkdir -p target/entrada/lib
+          mvn -B -ntp clean package
+          mkdir -p target/entrada
           cp target/EurotoldoEventManagementSystem-1.0.0.jar target/entrada/Eurotoldo.jar
-          cp target/dependency/*.jar target/entrada/lib/
       - name: Verificar manifiesto, dependencias, splash y clase principal
         shell: bash
         run: python packaging/revisar.py jar

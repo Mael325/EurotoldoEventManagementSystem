@@ -18,7 +18,13 @@ public class EventControllerTest {
 
     @BeforeEach
     public void setUp() {
-        controller = new EventController();
+        controller = new EventController(new EventApiClient() {
+            @Override
+            public boolean addEvent(Event event) { return true; }
+
+            @Override
+            public boolean updateEvent(Event event) { return true; }
+        });
     }
 
     @Test
@@ -55,6 +61,7 @@ public class EventControllerTest {
                 LocalDate.of(2026, 9, 1), LocalDate.of(2026, 9, 3));
         boolean updated = controller.updateEvent(updatedInfo);
         assertTrue(updated);
+        assertEquals("Graduación ESPE", controller.findEventById(4).getName());
     }
 
     @Test
@@ -65,15 +72,17 @@ public class EventControllerTest {
     }
 
     @Test
-    public void testSaveAndLoadEvents() {
-        EventFileManager fileManager = new EventFileManager();
+    public void testSaveAndLoadEvents(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir) {
+        EventFileManager fileManager = new EventFileManager(dir.resolve("events.json"));
         Event event = new Event(7, "Expo Feria", "Centro de Exposiciones",
                 LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 5));
         ArrayList<Event> events = new ArrayList<>();
         events.add(event);
-        fileManager.saveEvents(events);
+        assertTrue(fileManager.saveEvents(events));
         ArrayList<Event> loadedEvents = fileManager.loadEvents();
         assertNotNull(loadedEvents);
+        assertEquals(1, loadedEvents.size());
+        assertEquals("Expo Feria", loadedEvents.get(0).getName());
     }
 
     @Test
@@ -93,18 +102,16 @@ public class EventControllerTest {
     }
 
     @Test
-    public void testAddEmptyLocationEvent_ShouldReturnFalse() {
-        Event eEmptyLoc = new Event(9, "Private Meeting", "   ", 
-                LocalDate.of(2026, 7, 1), LocalDate.of(2026, 7, 2));
-        boolean result = controller.addEvent(eEmptyLoc);
-        assertFalse(result, "Adding an event with empty location must return false.");
+    public void testRejectsEmptyLocationAtConstruction() {
+        assertThrows(IllegalArgumentException.class, () -> new Event(9, "Private Meeting", "   ",
+                LocalDate.of(2026, 7, 1), LocalDate.of(2026, 7, 2)));
+        assertTrue(controller.getEvents().isEmpty());
     }
 
     @Test
-    public void testAddInvalidDatesEvent_ShouldReturnFalse() {
-        Event eBadDates = new Event(10, "Book Fair", "Metropolitan Park",
-                LocalDate.of(2026, 8, 10), LocalDate.of(2026, 8, 5));
-        boolean result = controller.addEvent(eBadDates);
-        assertFalse(result, "Adding an event with endDate before startDate must return false.");
+    public void testRejectsInvalidDatesAtConstruction() {
+        assertThrows(IllegalArgumentException.class, () -> new Event(10, "Book Fair", "Metropolitan Park",
+                LocalDate.of(2026, 8, 10), LocalDate.of(2026, 8, 5)));
+        assertTrue(controller.getEvents().isEmpty());
     }
 }

@@ -17,8 +17,15 @@ import java.util.ArrayList;
  */
 public class EventFileManager {
 
-    private final Path filePath
-            = Path.of("events.json");
+    private final Path filePath;
+
+    public EventFileManager() {
+        this(Path.of("events.json"));
+    }
+
+    EventFileManager(Path filePath) {
+        this.filePath = filePath;
+    }
 
     private final Gson gson
             = GsonFactory.createGson();

@@ -54,23 +54,24 @@ public class AssignmentTest {
     }
 
     @Test
-    public void testGetIdError() {
-        assertEquals(999, assignment.getId());
+    public void rejectsNegativeId() {
+        assertThrows(IllegalArgumentException.class, () -> assignment.setId(-1));
     }
 
     @Test
-    public void testGetQuantityError() {
-        assertEquals(50, assignment.getQuantity());
+    public void rejectsZeroQuantity() {
+        assertThrows(IllegalArgumentException.class, () -> assignment.setQuantity(0));
     }
 
     @Test
-    public void testEquipmentNullError() {
-        assertNull(assignment.getEquipment());
+    public void rejectsMissingEquipment() {
+        assertThrows(IllegalArgumentException.class, () -> assignment.setEquipment(null));
     }
 
     @Test
-    public void testToStringError() {
-        assertEquals("WrongString", assignment.toString());
+    public void subtotalUsesQuantityAndRentalDays() {
+        equipment.setRentalPrice(12.50);
+        assertEquals(187.50, assignment.calculateSubtotal(3), 0.001);
     }
     
 }

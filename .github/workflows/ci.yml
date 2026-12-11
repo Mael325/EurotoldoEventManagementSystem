@@ -35,4 +35,4 @@ jobs:
           distribution: temurin
           java-version: 17
           cache: maven
-      - run: mvn --batch-mode -DskipTests clean package
+      - run: mvn --batch-mode clean package

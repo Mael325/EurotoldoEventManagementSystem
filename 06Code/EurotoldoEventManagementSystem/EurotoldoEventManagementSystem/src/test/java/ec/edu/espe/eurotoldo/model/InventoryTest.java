@@ -78,9 +78,10 @@ public class InventoryTest {
     }
 
     @Test
-    public void testAddNegativeQuantityEquipment_ShouldReturnFalse() {
-        boolean result = inventory.addEquipment(new Equipment(4, "Projector", null, -5));
-        assertFalse(result, "Adding equipment with negative quantity must return false.");
+    public void testRejectsNegativeStockBeforeInsertion() {
+        assertThrows(IllegalArgumentException.class,
+                () -> inventory.addEquipment(new Equipment(4, "Projector", null, -5)));
+        assertNull(inventory.findEquipmentById(4));
     }
 
     @Test

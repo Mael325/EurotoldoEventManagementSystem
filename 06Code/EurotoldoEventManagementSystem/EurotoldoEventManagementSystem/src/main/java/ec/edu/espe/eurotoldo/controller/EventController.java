@@ -15,8 +15,12 @@ public class EventController {
 
     public EventController() {
 
+        this(new EventApiClient());
+    }
+
+    EventController(EventApiClient apiClient) {
         events = new ArrayList<>();
-        apiClient = new EventApiClient();
+        this.apiClient = apiClient;
     }
 
     public boolean loadEvents() {

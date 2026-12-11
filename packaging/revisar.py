@@ -25,12 +25,11 @@ def comprobar_jar(folder):
                      "ec/edu/espe/eurotoldo/view/eurotoldo-panel-transparente-pequeno.png"):
             if path not in f.namelist(): raise SystemExit("Falta en el JAR: " + path)
         m=f.read("META-INF/MANIFEST.MF").decode().replace("\r\n","\n").replace("\n ","")
-    if "Main-Class: ec.edu.espe.eurotoldo.view.EurotoldoApp" not in m: raise SystemExit("Main-Class incorrecta.")
-    libs=next((s[12:].split() for s in m.splitlines() if s.startswith("Class-Path: ")),[])
-    if not libs or any(not x.startswith("lib/") or not (folder/x).is_file() for x in libs):
-        raise SystemExit("El classpath del JAR no coincide con las bibliotecas distribuidas.")
-    for lib in ("gson-", "flatlaf-", "commons-csv-"):
-        if not any(Path(x).name.startswith(lib) for x in libs): raise SystemExit("Falta " + lib)
+        if "Main-Class: ec.edu.espe.eurotoldo.view.EurotoldoApp" not in m: raise SystemExit("Main-Class incorrecta.")
+        for path in ("com/google/gson/Gson.class", "com/formdev/flatlaf/FlatLaf.class",
+                     "org/apache/commons/csv/CSVFormat.class"):
+            if path not in f.namelist():
+                raise SystemExit("Falta una dependencia dentro del JAR: " + path)
     print("JAR, splash y dependencias correctos.")
 if __name__ == "__main__":
     if sys.argv[1:] == ["url"]: comprobar_url(os.environ.get("EUROTOLDO_API_URL",""))

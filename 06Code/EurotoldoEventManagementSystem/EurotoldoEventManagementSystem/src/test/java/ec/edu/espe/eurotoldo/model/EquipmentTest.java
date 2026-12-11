@@ -30,8 +30,8 @@ public class EquipmentTest {
     }
 
     @Test
-    public void testOptionalCategory() {
-        assertNull(value.getCategory());
+    public void testMissingCategoryDefaultsToGeneral() {
+        assertEquals("General", value.getCategory().getName());
     }
 
     @Test
