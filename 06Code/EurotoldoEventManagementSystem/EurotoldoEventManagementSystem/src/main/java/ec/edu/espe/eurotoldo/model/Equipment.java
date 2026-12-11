@@ -20,19 +20,16 @@ public class Equipment implements Rentable {
     private int totalQuantity;
     private int availableQuantity;
 
-    // Maintains compatibility with the previous code.
     public Equipment(int id, String name, Category category,
             int totalQuantity) {
-
         this(id, name, category, 0.0, totalQuantity);
     }
 
     public Equipment(int id, String name, Category category,
             double rentalPrice, int totalQuantity) {
-
         setId(id);
         setName(name);
-        setCategory(category);
+        setCategory(category != null ? category : new Category(0, "General", "General"));
         setRentalPrice(rentalPrice);
         setTotalQuantity(totalQuantity);
         setAvailableQuantity(totalQuantity);
