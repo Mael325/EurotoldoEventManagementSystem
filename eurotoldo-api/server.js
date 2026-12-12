@@ -8,13 +8,11 @@ const authRoutes = require("./routes/authRoutes");
 const userRoutes = require("./routes/userRoutes");
 const customerRoutes = require("./routes/customerRoutes");
 const equipmentRoutes = require("./routes/equipmentRoutes");
+const categoryRoutes = require("./routes/categoryRoutes");
+const { authenticateToken } = require("./middleware/authMiddleware");
 const eventRoutes = require("./routes/eventRoutes");
-const reservationRoutes = require(
-    "./routes/reservationRoutes"
-);
-
+const reservationRoutes = require("./routes/reservationRoutes");
 const quoteRoutes = require("./routes/quoteRoutes");
-
 const paymentRoutes = require("./routes/paymentRoutes");
 
 const app = express();
@@ -39,6 +37,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/customers", customerRoutes);
 app.use("/api/equipment", equipmentRoutes);
+app.use("/api/categories", authenticateToken, categoryRoutes);
 app.use("/api/events", eventRoutes);
 app.use("/api/reservations", reservationRoutes);
 app.use("/api/quotes", quoteRoutes);
@@ -54,22 +53,13 @@ async function startServer() {
 
         app.locals.database = database;
 
-        console.log(
-            `Conectado a MongoDB: ${process.env.DB_NAME}`
-        );
+        console.log(`Conectado a MongoDB: ${process.env.DB_NAME}`);
 
         app.listen(port, () => {
-            console.log(
-                `API ejecutándose en http://localhost:${port}`
-            );
+            console.log(`API ejecutándose en http://localhost:${port}`);
         });
-
     } catch (error) {
-        console.error(
-            "Error al conectar con MongoDB:",
-            error.message
-        );
-
+        console.error("Error al conectar con MongoDB:", error.message);
         process.exit(1);
     }
 }
