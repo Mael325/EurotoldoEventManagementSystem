@@ -4,33 +4,38 @@
  */
 package ec.edu.espe.eurotoldo.view;
 
+import ec.edu.espe.eurotoldo.controller.CategoryController;
 import ec.edu.espe.eurotoldo.controller.CustomerController;
 import ec.edu.espe.eurotoldo.controller.EquipmentController;
 import ec.edu.espe.eurotoldo.controller.EventController;
 import ec.edu.espe.eurotoldo.controller.PaymentController;
 import ec.edu.espe.eurotoldo.controller.QuoteController;
 import ec.edu.espe.eurotoldo.controller.ReservationController;
+import ec.edu.espe.eurotoldo.controller.SessionManager;
 import ec.edu.espe.eurotoldo.model.Assignment;
 import ec.edu.espe.eurotoldo.model.Category;
-import ec.edu.espe.eurotoldo.model.CashPayment;
 import ec.edu.espe.eurotoldo.model.Customer;
 import ec.edu.espe.eurotoldo.model.Equipment;
 import ec.edu.espe.eurotoldo.model.Event;
 import ec.edu.espe.eurotoldo.model.Payment;
 import ec.edu.espe.eurotoldo.model.Quote;
 import ec.edu.espe.eurotoldo.model.Reservation;
-import ec.edu.espe.eurotoldo.model.TransferPayment;
+import ec.edu.espe.eurotoldo.model.options.EventOption;
 import java.io.File;
-import java.io.PrintWriter;
+import java.awt.print.PrinterException;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
-import java.util.ArrayList;
+import java.util.Locale;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JFileChooser;
 import javax.swing.JOptionPane;
 import javax.swing.JTable;
 import javax.swing.table.DefaultTableModel;
+import org.apache.commons.csv.CSVFormat;
+import org.apache.commons.csv.CSVPrinter;
 
 /**
  *
@@ -44,7 +49,7 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
     private final QuoteController quoteController = new QuoteController(customerController, eventController, equipmentController);
     private final ReservationController reservationController = new ReservationController(quoteController, equipmentController);
     private final PaymentController paymentController = new PaymentController(reservationController);
-    private final ArrayList<Category> categories = new ArrayList<>();
+    private final CategoryController categoryController = new CategoryController();
     private final EquipmentCatalogPanel catalog;
     private Quote selectedQuote;
     private ec.edu.espe.eurotoldo.view.components.DateSelector eventStartDateSelector;
@@ -82,7 +87,7 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         configureCustomerTable();
         configureReservationView();
         configureReportsView();
-        catalog = new EquipmentCatalogPanel(equipmentController, categories, () -> {
+        catalog = new EquipmentCatalogPanel(equipmentController, categoryController, () -> {
             refreshEquipmentTable();
             refreshOptionCombos();
             refreshReportTable();
@@ -2085,6 +2090,7 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
                 )
         );
 
+        systemMenu.add(createMenuItem("Cerrar sesión", this::closeSession));
         systemMenu.addSeparator();
 
         systemMenu.add(
@@ -2186,6 +2192,8 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
                         )
                 )
         );
+
+        operationsMenu.add(createMenuItem("Imprimir comprobante de pago", this::printSelectedPayment));
 
         javax.swing.JMenu reportsMenu
                 = createMenu("Reportes");
@@ -2318,6 +2326,13 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         if (tabMain.getSelectedComponent() == catalog) {
             catalog.refreshCategories();
             catalog.refresh();
+        } else if (tabMain.getSelectedComponent() == pnlCategory) {
+            try {
+                categoryController.loadCategories();
+                refreshCategoryViews();
+            } catch (IllegalStateException exception) {
+                showResult(false, "", exception.getMessage());
+            }
         }
 
         setTitle(
@@ -2355,6 +2370,16 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
                 javax.swing.BorderFactory
                         .createEmptyBorder()
         );
+    }
+
+    private void closeSession() {
+        int choice = JOptionPane.showConfirmDialog(this, "¿Desea cerrar la sesión?",
+                "Cerrar sesión", JOptionPane.YES_NO_OPTION);
+        if (choice == JOptionPane.YES_OPTION) {
+            SessionManager.closeSession();
+            dispose();
+            new FrmLogin().setVisible(true);
+        }
     }
 
     private void showSessionInformation() {
@@ -3054,10 +3079,12 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
                         .DefaultComboBoxModel<>(
                                 new String[]{
                                     "CSV",
-                                    "PDF / Impresión"
+                                    "Impresión"
                                 }
                         )
         );
+
+        jComboBox9.addItem("Equipos");
 
         tblProducts10.setDefaultEditor(
                 Object.class,
@@ -3079,6 +3106,11 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
     }
 
     private void loadInitialData() {
+        try {
+            categoryController.loadCategories();
+        } catch (IllegalStateException exception) {
+            logger.warning(exception.getMessage());
+        }
         try {
             eventController.loadEvents();
         } catch (RuntimeException exception) {
@@ -3108,7 +3140,7 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         refreshEventsTable();
         refreshEquipmentTable();
         refreshCustomersTable();
-        refreshCategoriesTable();
+        refreshCategoryViews();
         refreshReservationsTable();
         refreshPaymentsTable();
         refreshEventChoices();
@@ -3133,17 +3165,13 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         DefaultTableModel model = (DefaultTableModel) tblProducts3.getModel();
         model.setRowCount(0);
         for (Equipment equipment : equipmentController.getEquipmentList()) {
-            String category = equipment.getCategory() == null ? "" : equipment.getCategory().getName();
+            Category currentCategory = categoryController.resolveEquipmentCategory(equipment.getCategory());
+            String category = currentCategory == null ? "" : currentCategory.getName();
             model.addRow(new Object[]{
                 equipment.getId(), equipment.getName(), equipment.getEquipmentType(), category,
                 equipment.getRentalPrice(), equipment.getTotalQuantity(), equipment.getAvailableQuantity()
             });
-            if (findCategoryByName(category) == null && !category.isBlank()) {
-                categories.add(equipment.getCategory());
-            }
         }
-        refreshCategoriesTable();
-        catalog.refreshCategories();
         catalog.refresh();
     }
 
@@ -3157,18 +3185,23 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         }
     }
 
+    private void refreshCategoryViews() {
+        clearCategoryForm();
+        refreshCategoriesTable();
+        catalog.refreshCategories();
+        refreshEquipmentTable();
+        refreshReportTable();
+    }
+
     private void refreshCategoriesTable() {
         DefaultTableModel model = (DefaultTableModel) tblProducts4.getModel();
         model.setRowCount(0);
-        for (Category category : categories) {
+        for (Category category : categoryController.getCategories()) {
             model.addRow(new Object[]{category.getId(), category.getName(), category.getDescription()});
         }
     }
 
     private void refreshEventChoices() {
-        if (eventController.getEvents().isEmpty()) {
-            return;
-        }
         String[] choices = new String[eventController.getEvents().size()];
         for (int index = 0; index < choices.length; index++) {
             Event event = eventController.getEvents().get(index);
@@ -3240,6 +3273,20 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
                     model.addRow(new Object[]{reservation.getId(), reservation.getCustomer().getName(), reservation.getEvent().getName(), reservation.getStatus(), formatDate(reservation.getReservationDate()), reservation.getTotalAmount()});
                 }
             }
+            case "Equipos" -> {
+                model = new DefaultTableModel(new String[]{
+                    "Equipo", "Tipo", "Categoría", "Precio", "Cantidad total", "Disponible", "Estado"
+                }, 0);
+                for (Equipment equipment : equipmentController.getEquipmentList()) {
+                    Category category = categoryController.resolveEquipmentCategory(equipment.getCategory());
+                    model.addRow(new Object[]{
+                        equipment.getName(), equipment.getEquipmentType(),
+                        category == null ? "" : category.getName(), equipment.getRentalPrice(),
+                        equipment.getTotalQuantity(), equipment.getAvailableQuantity(),
+                        EquipmentCatalogPanel.stockStatus(equipment)
+                    });
+                }
+            }
             case "Pagos" -> {
                 model = new DefaultTableModel(new String[]{"ID", "ID reserva", "Monto", "Metodo", "Fecha"}, 0);
                 for (Payment payment : paymentController.getPayments()) {
@@ -3256,11 +3303,32 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         tblProducts10.setModel(model);
     }
 
-    private Event eventFromForm() {
-        int id = readInt(jTextField1, "ID del evento");
-        LocalDate start = readDate(jTextField4, "Fecha inicial");
-        LocalDate end = readDate(jTextField5, "Fecha final");
-        return new Event(id, jTextField2.getText().trim(), String.valueOf(jComboBox1.getSelectedItem()), jTextField3.getText().trim(), start, end, null, null);
+    private Event eventFromForm(int id, Event previousEvent) {
+        LocalDate start = eventStartDateSelector.getLocalDate();
+        LocalDate end = eventEndDateSelector.getLocalDate();
+        if (end.isBefore(start)) {
+            throw new IllegalArgumentException("La fecha final debe ser igual o posterior a la inicial.");
+        }
+        return new Event(id, jTextField2.getText().trim(), String.valueOf(jComboBox1.getSelectedItem()),
+                jTextField3.getText().trim(), start, end,
+                previousEvent == null ? null : previousEvent.getSetupDateTime(),
+                previousEvent == null ? null : previousEvent.getPickupDateTime());
+    }
+
+    private void loadSelectedEvent() {
+        if (tblProducts2.getSelectedRow() < 0) {
+            return;
+        }
+        Event event = eventFromSelection();
+        if (event == null) {
+            return;
+        }
+        jTextField1.setText(String.valueOf(event.getId()));
+        jTextField2.setText(event.getName());
+        jComboBox1.getModel().setSelectedItem(event.getEventType());
+        jTextField3.setText(event.getLocation());
+        eventStartDateSelector.setLocalDate(event.getStartDate());
+        eventEndDateSelector.setLocalDate(event.getEndDate());
     }
 
     private Event eventFromSelection() {
@@ -3269,24 +3337,22 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
     }
 
     private Event eventFromQuoteSelection(javax.swing.JComboBox<String> combo) {
-        String selected = String.valueOf(combo.getSelectedItem());
-        try {
-            int id = Integer.parseInt(selected.split(" - ", 2)[0].trim());
-            return eventController.findEventById(id);
-        } catch (RuntimeException exception) {
-            for (Event event : eventController.getEvents()) {
-                if (event.getEventType().equals(selected)) {
-                    return event;
-                }
-            }
+        String selected = (String) combo.getSelectedItem();
+        if (selected == null) {
             return null;
         }
+        int id = Integer.parseInt(selected.split(" - ", 2)[0]);
+        return eventController.findEventById(id);
+    }
+
+    private int selectedRowId(JTable table) {
+        int modelRow = table.convertRowIndexToModel(table.getSelectedRow());
+        return Integer.parseInt(String.valueOf(table.getModel().getValueAt(modelRow, 0)));
     }
 
     private int selectedId(JTable table, javax.swing.JTextField field) {
-        int row = table.getSelectedRow();
-        if (row >= 0) {
-            return Integer.parseInt(String.valueOf(table.getValueAt(row, 0)));
+        if (table.getSelectedRow() >= 0) {
+            return selectedRowId(table);
         }
         return readInt(field, "ID");
     }
@@ -3307,15 +3373,6 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         }
     }
 
-    private LocalDate readDate(javax.swing.JTextField field, String label) {
-        String value = field.getText().trim();
-        try {
-            return LocalDate.parse(value, DATE_FORMAT);
-        } catch (DateTimeParseException exception) {
-            throw new IllegalArgumentException(label + " debe usar dd/MM/yyyy.");
-        }
-    }
-
     private String formatDate(LocalDate date) {
         return date == null ? "" : date.format(DATE_FORMAT);
     }
@@ -3325,7 +3382,7 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
     }
 
     private Category findCategoryByName(String name) {
-        for (Category category : categories) {
+        for (Category category : categoryController.getCategories()) {
             if (category.getName().equalsIgnoreCase(name)) {
                 return category;
             }
@@ -3333,13 +3390,81 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         return null;
     }
 
-    private Category findCategoryById(int id) {
-        for (Category category : categories) {
-            if (category.getId() == id) {
-                return category;
-            }
+    private void loadSelectedCategory() {
+        if (tblProducts4.getSelectedRow() < 0) {
+            updateCrudButtonsState(false, btnAddPromo17, btnAddPromo18, btnAddPromo19);
+            return;
         }
-        return null;
+        try {
+            showCategory(categoryController.getCategory(selectedRowId(tblProducts4)));
+            updateCrudButtonsState(true, btnAddPromo17, btnAddPromo18, btnAddPromo19);
+        } catch (IllegalStateException exception) {
+            clearCategoryForm();
+            showResult(false, "", exception.getMessage());
+        }
+    }
+
+    private void showCategory(Category category) {
+        jTextField11.setText(String.valueOf(category.getId()));
+        jTextField12.setText(category.getName());
+        jTextField13.setText(category.getDescription());
+    }
+
+    private void clearCategoryForm() {
+        tblProducts4.clearSelection();
+        tblProducts4.getSelectionModel().setAnchorSelectionIndex(-1);
+        tblProducts4.getSelectionModel().setLeadSelectionIndex(-1);
+        jTextField11.setText("");
+        jTextField12.setText("");
+        jTextField13.setText("");
+        updateCrudButtonsState(false, btnAddPromo17, btnAddPromo18, btnAddPromo19);
+    }
+
+    private void printSelectedPayment() {
+        if (tblProducts9.getSelectedRow() < 0) {
+            showModule(6, "Pagos");
+            showResult(false, "", "Seleccione un pago de la tabla para imprimir su comprobante.");
+            return;
+        }
+        Payment payment = paymentController.findPaymentById(selectedRowId(tblProducts9));
+        Reservation reservation = payment == null ? null
+                : paymentController.findReservation(payment.getReservationId());
+        if (reservation == null) {
+            showResult(false, "", "No se encontraron los datos del pago y su reserva.");
+            return;
+        }
+
+        javax.swing.JTextArea document = new javax.swing.JTextArea(paymentReceipt(payment, reservation));
+        document.setFont(new java.awt.Font(java.awt.Font.MONOSPACED, java.awt.Font.PLAIN, 12));
+        document.setLineWrap(true);
+        document.setWrapStyleWord(true);
+        try {
+            document.print();
+        } catch (PrinterException exception) {
+            showResult(false, "", "No se pudo imprimir el comprobante: " + exception.getMessage());
+        }
+    }
+
+    private String paymentReceipt(Payment payment, Reservation reservation) {
+        int reservationId = reservation.getId();
+        return String.format(Locale.US, """
+                EUROTOLDO - COMPROBANTE DE PAGO
+                Pago n.º %d
+                Reserva n.º %d
+                Cliente: %s
+                Evento: %s
+                Fecha: %s
+                Método: %s
+
+                Pago: $%.2f
+                Total pagado: $%.2f
+                Saldo pendiente: $%.2f
+                """, payment.getId(), reservationId, reservation.getCustomer().getName(),
+                reservation.getEvent().getName(),
+                payment.getPaymentDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")),
+                payment.getPaymentMethod(), payment.getAmount(),
+                paymentController.calculatePaidAmount(reservationId),
+                paymentController.calculateBalance(reservationId));
     }
 
     private void exportCurrentReport() {
@@ -3348,7 +3473,7 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
                 jComboBox6.getSelectedItem()
         );
 
-        if (outputFormat.startsWith("PDF")) {
+        if ("Impresión".equals(outputFormat)) {
             printCurrentReport();
             return;
         }
@@ -3357,128 +3482,40 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
     }
 
     private void exportCurrentReportToCsv() {
-
         if (tblProducts10.getRowCount() == 0) {
-
-            JOptionPane.showMessageDialog(
-                    this,
-                    "No existen datos para exportar.",
-                    "Reporte vacío",
-                    JOptionPane.WARNING_MESSAGE
-            );
-
+            showResult(false, "", "No existen datos para exportar.");
             return;
         }
 
-        String reportType = String.valueOf(
-                jComboBox9.getSelectedItem()
-        );
-
-        JFileChooser chooser
-                = new JFileChooser();
-
-        chooser.setDialogTitle(
-                "Guardar reporte CSV"
-        );
-
-        chooser.setSelectedFile(
-                new File(
-                        "Reporte_"
-                        + reportType
-                        + "_Eurotoldo.csv"
-                )
-        );
-
-        if (chooser.showSaveDialog(this)
-                != JFileChooser.APPROVE_OPTION) {
-
+        JFileChooser chooser = new JFileChooser();
+        chooser.setDialogTitle("Guardar reporte CSV");
+        chooser.setSelectedFile(new File("Reporte_" + jComboBox9.getSelectedItem() + "_Eurotoldo.csv"));
+        if (chooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) {
             return;
         }
 
-        File selectedFile
-                = chooser.getSelectedFile();
-
-        if (!selectedFile.getName()
-                .toLowerCase()
-                .endsWith(".csv")) {
-
-            selectedFile = new File(
-                    selectedFile.getParentFile(),
-                    selectedFile.getName()
-                    + ".csv"
-            );
+        File file = chooser.getSelectedFile();
+        if (!file.getName().toLowerCase(Locale.ROOT).endsWith(".csv")) {
+            file = new File(file.getParentFile(), file.getName() + ".csv");
         }
-
-        try (PrintWriter writer
-                = new PrintWriter(
-                        selectedFile,
-                        "UTF-8"
-                )) {
-
-            javax.swing.table.TableModel model
-                    = tblProducts10.getModel();
-
-            for (int column = 0;
-                    column < model.getColumnCount();
-                    column++) {
-
-                if (column > 0) {
-                    writer.print(';');
-                }
-
-                writer.print(
-                        model.getColumnName(column)
-                );
+        CSVFormat format = CSVFormat.DEFAULT.builder().setDelimiter(';').get();
+        try (CSVPrinter printer = new CSVPrinter(Files.newBufferedWriter(file.toPath(), StandardCharsets.UTF_8),
+                format)) {
+            for (int column = 0; column < tblProducts10.getColumnCount(); column++) {
+                printer.print(tblProducts10.getColumnName(column));
             }
-
-            writer.println();
-
-            for (int row = 0;
-                    row < model.getRowCount();
-                    row++) {
-
-                for (int column = 0;
-                        column < model.getColumnCount();
-                        column++) {
-
-                    if (column > 0) {
-                        writer.print(';');
-                    }
-
-                    writer.print(
-                            String.valueOf(
-                                    model.getValueAt(
-                                            row,
-                                            column
-                                    )
-                            ).replace(
-                                    ";",
-                                    ","
-                            )
-                    );
+            printer.println();
+            for (int row = 0; row < tblProducts10.getRowCount(); row++) {
+                for (int column = 0; column < tblProducts10.getColumnCount(); column++) {
+                    printer.print(tblProducts10.getValueAt(row, column));
                 }
-
-                writer.println();
+                printer.println();
             }
-
-            showResult(
-                    true,
-                    "Reporte CSV guardado en:\n"
-                    + selectedFile
-                            .getAbsolutePath(),
-                    ""
-            );
-
-        } catch (Exception exception) {
-
-            showResult(
-                    false,
-                    "",
-                    "No se pudo exportar "
-                    + "el reporte: "
-                    + exception.getMessage()
-            );
+        } catch (IOException exception) {
+            showResult(false, "", "No se pudo exportar el reporte: " + exception.getMessage());
+            return;
         }
+        showResult(true, "Reporte CSV guardado en:\n" + file.getAbsolutePath(), "");
     }
 
     private void printCurrentReport() {
@@ -3589,16 +3626,22 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         );
 
         paymentDateSelector = new ec.edu.espe.eurotoldo.view.components.DateSelector();
+        paymentDateSelector.setEnabled(false);
+        paymentDateSelector.setToolTipText("Fecha de registro asignada automáticamente");
         replaceComponentInPanel(jPanel18, jTextField34, paymentDateSelector);
         cmbPaymentReservation = new javax.swing.JComboBox<>();
         replaceComponentInPanel(jPanel18, jTextField30, cmbPaymentReservation);
 
         cmbQuoteCustomer = new javax.swing.JComboBox<>();
         quoteIssueDateSelector = new ec.edu.espe.eurotoldo.view.components.DateSelector();
+        quoteIssueDateSelector.setEnabled(false);
+        quoteIssueDateSelector.setToolTipText("Fecha de registro asignada automáticamente");
         replaceComponentInPanel(jPanel14, jTextField20, cmbQuoteCustomer);
         replaceComponentInPanel(jPanel14, jTextField21, quoteIssueDateSelector);
         cmbApprovedQuotes = new javax.swing.JComboBox<>();
         reservationDateSelector = new ec.edu.espe.eurotoldo.view.components.DateSelector();
+        reservationDateSelector.setEnabled(false);
+        reservationDateSelector.setToolTipText("Fecha de registro asignada automáticamente");
         replaceComponentInPanel(jPanel16, jTextField27, cmbApprovedQuotes);
         replaceComponentInPanel(jPanel16, jTextField31, reservationDateSelector);
 
@@ -3622,9 +3665,39 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         updateCrudButtonsState(false, btnAddPromo10, btnAddPromo11, btnAddPromo12);
         updateCrudButtonsState(false, btnAddPromo21, btnAddPromo22, btnAddPromo23);
 
+        for (JTable table : new JTable[]{tblProducts2, tblProducts4, tblProducts9}) {
+            table.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+            table.setDefaultEditor(Object.class, null);
+            table.setAutoCreateRowSorter(true);
+        }
+        jTextField36.setEditable(false);
+        jTextField37.setEditable(false);
+        tblProducts9.getSelectionModel().addListSelectionListener(event -> {
+            if (!event.getValueIsAdjusting() && tblProducts9.getSelectedRow() >= 0) {
+                Payment payment = paymentController.findPaymentById(selectedRowId(tblProducts9));
+                if (payment != null) {
+                    paymentDateSelector.setLocalDate(payment.getPaymentDate().toLocalDate());
+                    int reservationId = payment.getReservationId();
+                    for (int index = 0; index < cmbPaymentReservation.getItemCount(); index++) {
+                        if (cmbPaymentReservation.getItemAt(index).getId() == reservationId) {
+                            cmbPaymentReservation.setSelectedIndex(index);
+                            break;
+                        }
+                    }
+                    updatePaymentBalance(reservationId);
+                }
+            }
+        });
+        updateCrudButtonsState(false, btnAddPromo17, btnAddPromo18, btnAddPromo19);
+        tblProducts4.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                loadSelectedCategory();
+            }
+        });
         tblProducts2.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) {
                 updateCrudButtonsState(tblProducts2.getSelectedRow() >= 0, btnAddPromo5, btnAddPromo7, btnAddPromo6);
+                loadSelectedEvent();
             }
         });
         tblProducts3.getSelectionModel().addListSelectionListener(e -> {
@@ -3760,21 +3833,35 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
             }
             int reservationId = selectedRes.getId();
 
-            double paid = paymentController.calculatePaidAmount(reservationId);
-            double balance = paymentController.calculateBalance(reservationId);
-            jTextField36.setText(String.valueOf(paid));
-            jTextField37.setText(String.valueOf(balance));
-            JOptionPane.showMessageDialog(this, "Pagado: " + paid + "\nSaldo pendiente: " + balance, "Saldo de reserva", JOptionPane.INFORMATION_MESSAGE);
+            updatePaymentBalance(reservationId);
+            JOptionPane.showMessageDialog(this, "Pagado: " + jTextField36.getText()
+                    + "\nSaldo pendiente: " + jTextField37.getText(),
+                    "Saldo de reserva", JOptionPane.INFORMATION_MESSAGE);
         } catch (RuntimeException exception) {
             showResult(false, "", exception.getMessage());
         }
     }//GEN-LAST:event_btnAddPromo37ActionPerformed
 
+    private void updatePaymentBalance(int reservationId) {
+        jTextField36.setText(String.format(Locale.US, "%.2f", paymentController.calculatePaidAmount(reservationId)));
+        double balance = paymentController.calculateBalance(reservationId);
+        jTextField37.setText(balance < 0 ? "" : String.format(Locale.US, "%.2f", balance));
+    }
+
     private void btnAddPromo36ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo36ActionPerformed
         try {
-            showResult(paymentController.removePayment(selectedId(tblProducts9, jTextField29)), "Pago eliminado.", "No se pudo eliminar el pago.");
-            refreshPaymentsTable();
-            refreshReportTable();
+            if (tblProducts9.getSelectedRow() < 0) {
+                showResult(false, "", "Seleccione un pago de la tabla.");
+                return;
+            }
+            Payment payment = paymentController.findPaymentById(selectedRowId(tblProducts9));
+            boolean removed = payment != null && paymentController.removePayment(payment.getId());
+            if (removed) {
+                refreshPaymentsTable();
+                refreshReportTable();
+                updatePaymentBalance(payment.getReservationId());
+            }
+            showResult(removed, "Pago eliminado.", "No se pudo eliminar el pago.");
         } catch (RuntimeException exception) {
             showResult(false, "", exception.getMessage());
         }
@@ -3805,10 +3892,11 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
             }
             showResult(saved, "Pago registrado con ID " + paymentId + ".", "No se pudo registrar el pago. Verifique reserva y monto.");
             if (saved) {
-                paymentController.loadPayments();
                 refreshPaymentsTable();
                 refreshReportTable();
                 btnAddPromo34ActionPerformed(evt);
+                cmbPaymentReservation.setSelectedItem(selectedRes);
+                updatePaymentBalance(reservationId);
             }
         } catch (RuntimeException exception) {
             showResult(false, "", exception.getMessage());
@@ -3823,6 +3911,8 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         paymentDateSelector.setLocalDate(LocalDate.now());
         jTextField33.setText("");
         jTextField38.setText("");
+        jTextField36.setText("");
+        jTextField37.setText("");
         tblProducts9.clearSelection();
     }//GEN-LAST:event_btnAddPromo34ActionPerformed
 
@@ -3862,46 +3952,27 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
 
     private void btnAddPromo29ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo29ActionPerformed
         try {
-            int quoteId = readInt(
-                jTextField27,
-                "ID de cotización"
-            );
+            EventOption selected = (EventOption) cmbApprovedQuotes.getSelectedItem();
+            if (selected == null) {
+                showResult(false, "", "Seleccione una cotización aprobada de la lista.");
+                return;
+            }
+            int quoteId = selected.getId();
+            if (!confirmReservationCreation(quoteId)) {
+                return;
+            }
 
-            if (!confirmReservationCreation(
-                quoteId)) {
-
-            return;
-        }
-
-        boolean created
-        = reservationController
-        .createReservationFromQuote(
-            quoteId
-        );
-
-        showResult(
-            created,
-            "Reserva creada correctamente.",
-            "No se pudo crear la reserva. "
-            + "Verifique la disponibilidad."
-        );
-
-        refreshReservationsTable();
-        refreshReportTable();
-        refreshOptionCombos();
-
-        if (created) {
-            selectReservationRowById(
-                quoteId
-            );
-        }
-
+            boolean created = reservationController.createReservationFromQuote(quoteId);
+            if (created) {
+                refreshReservationsTable();
+                refreshReportTable();
+                refreshOptionCombos();
+                selectReservationRowById(quoteId);
+            }
+            showResult(created, "Reserva creada correctamente.",
+                    "No se pudo crear la reserva. Verifique la disponibilidad.");
         } catch (RuntimeException exception) {
-            showResult(
-                false,
-                "",
-                exception.getMessage()
-            );
+            showResult(false, "", exception.getMessage());
         }
     }//GEN-LAST:event_btnAddPromo29ActionPerformed
 
@@ -3983,6 +4054,9 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
                 quoteController.loadQuotes();
                 selectedQuote = quoteController.findQuoteById(quoteId);
                 jTextField19.setText(String.valueOf(quoteId));
+                if (selectedQuote != null) {
+                    quoteIssueDateSelector.setLocalDate(selectedQuote.getIssueDate());
+                }
             }
             showResult(saved, "Cotizacion guardada con ID " + quoteId + ".", "No se pudo guardar la cotizacion. Verifique cliente y evento.");
             refreshQuoteAssignments();
@@ -3995,7 +4069,6 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
     private void btnAddPromo24ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo24ActionPerformed
         selectedQuote = null;
         jTextField19.setText("");
-        jTextField20.setText("");
         quoteIssueDateSelector.setLocalDate(LocalDate.now());
         jTextField23.setText("");
         jTextField24.setText("");
@@ -4192,50 +4265,38 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
 
     private void btnAddPromo19ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo19ActionPerformed
         try {
-            Category category = findCategoryById(selectedId(tblProducts4, jTextField11));
-            showResult(category != null && categories.remove(category), "Categoria eliminada.", "No se pudo eliminar la categoria.");
-            refreshCategoriesTable();
-        } catch (RuntimeException exception) {
+            categoryController.deleteCategory(selectedRowId(tblProducts4));
+            refreshCategoryViews();
+            showResult(true, "Categoría eliminada.", "");
+        } catch (IllegalStateException exception) {
             showResult(false, "", exception.getMessage());
         }
     }//GEN-LAST:event_btnAddPromo19ActionPerformed
 
     private void btnAddPromo18ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo18ActionPerformed
         try {
-            Category category = findCategoryById(selectedId(tblProducts4, jTextField11));
-            if (category == null) {
-                showResult(false, "", "Seleccione una categoria.");
-                return;
-            }
-            category.setName(jTextField12.getText().trim());
-            category.setDescription(jTextField13.getText().trim());
-            refreshCategoriesTable();
-            showResult(true, "Categoria actualizada.", "");
-        } catch (RuntimeException exception) {
+            Category category = categoryController.updateCategory(selectedRowId(tblProducts4),
+                    jTextField12.getText().trim(), jTextField13.getText().trim());
+            refreshCategoryViews();
+            showResult(true, "Categoría actualizada. ID " + category.getId() + ".", "");
+        } catch (IllegalStateException exception) {
             showResult(false, "", exception.getMessage());
         }
     }//GEN-LAST:event_btnAddPromo18ActionPerformed
 
     private void btnAddPromo17ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo17ActionPerformed
         try {
-            int id = readInt(jTextField11, "ID de categoria");
-            if (findCategoryById(id) != null) {
-                showResult(false, "", "Ya existe una categoria con ese ID.");
-                return;
-            }
-            categories.add(new Category(id, jTextField12.getText().trim(), jTextField13.getText().trim()));
-            refreshCategoriesTable();
-            showResult(true, "Categoria guardada.", "");
-        } catch (RuntimeException exception) {
+            Category category = categoryController.createCategory(
+                    jTextField12.getText().trim(), jTextField13.getText().trim());
+            refreshCategoryViews();
+            showResult(true, "Categoría guardada. ID " + category.getId() + ".", "");
+        } catch (IllegalStateException exception) {
             showResult(false, "", exception.getMessage());
         }
     }//GEN-LAST:event_btnAddPromo17ActionPerformed
 
     private void btnAddPromo16ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo16ActionPerformed
-        jTextField11.setText("");
-        jTextField12.setText("");
-        jTextField13.setText("");
-        tblProducts4.clearSelection();
+        clearCategoryForm();
     }//GEN-LAST:event_btnAddPromo16ActionPerformed
 
     private void btnAddPromo13ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo13ActionPerformed
@@ -4288,8 +4349,7 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
             String categoryName = String.valueOf(jComboBox2.getSelectedItem());
             Category category = findCategoryByName(categoryName);
             if (category == null) {
-                category = new Category(categories.size() + 1, categoryName, categoryName);
-                categories.add(category);
+                throw new IllegalArgumentException("Seleccione una categoría registrada.");
             }
             Equipment equipment = new Equipment(id, name, category, readDouble(jTextField8, "Precio"), readInt(jTextField9, "Cantidad total"));
             equipment.setAvailableQuantity(readInt(jTextField10, "Cantidad disponible"));
@@ -4346,9 +4406,18 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
 
     private void btnAddPromo7ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo7ActionPerformed
         try {
-            showResult(eventController.updateEvent(eventFromForm()), "Evento actualizado.", "No se pudo actualizar el evento.");
-            refreshEventsTable();
-            refreshEventChoices();
+            Event previousEvent = eventFromSelection();
+            if (previousEvent == null) {
+                showResult(false, "", "Seleccione un evento de la tabla.");
+                return;
+            }
+            boolean updated = eventController.updateEvent(eventFromForm(previousEvent.getId(), previousEvent));
+            if (updated) {
+                refreshEventsTable();
+                refreshEventChoices();
+                refreshReportTable();
+            }
+            showResult(updated, "Evento actualizado.", "No se pudo actualizar el evento.");
         } catch (RuntimeException exception) {
             showResult(false, "", exception.getMessage());
         }
@@ -4356,9 +4425,15 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
 
     private void btnAddPromo5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromo5ActionPerformed
         try {
-            showResult(eventController.addEvent(eventFromForm()), "Evento guardado.", "No se pudo guardar el evento. Verifique que el ID no exista.");
-            refreshEventsTable();
-            refreshEventChoices();
+            int id = eventController.getEvents().stream().mapToInt(Event::getId).max().orElse(0) + 1;
+            boolean saved = eventController.addEvent(eventFromForm(id, null));
+            if (saved) {
+                refreshEventsTable();
+                refreshEventChoices();
+                refreshReportTable();
+                btnAddPromo3ActionPerformed(evt);
+            }
+            showResult(saved, "Evento guardado.", "No se pudo guardar el evento. Verifique los datos y la conexión.");
         } catch (RuntimeException exception) {
             showResult(false, "", exception.getMessage());
         }

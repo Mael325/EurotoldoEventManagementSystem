@@ -1,5 +1,6 @@
 package ec.edu.espe.eurotoldo.view;
 
+import ec.edu.espe.eurotoldo.controller.CategoryController;
 import ec.edu.espe.eurotoldo.controller.EquipmentController;
 import ec.edu.espe.eurotoldo.model.*;
 import ec.edu.espe.eurotoldo.view.theme.AppColors;
@@ -27,7 +28,7 @@ final class EquipmentCatalogPanel extends JPanel {
     }
 
     private final EquipmentController controller;
-    private final List<Category> categories;
+    private final CategoryController categoryController;
     private final Runnable onChange;
     private final JComboBox<Type> type = new JComboBox<>(Type.values());
     private final JComboBox<String> category = new JComboBox<>();
@@ -50,13 +51,16 @@ final class EquipmentCatalogPanel extends JPanel {
             delete = new JButton("Eliminar");
     private Integer selectedId;
 
-    EquipmentCatalogPanel(EquipmentController controller, List<Category> categories, Runnable onChange) {
+    EquipmentCatalogPanel(EquipmentController controller, CategoryController categoryController, Runnable onChange) {
         super(new BorderLayout(8, 8));
         this.controller = controller;
-        this.categories = categories;
+        this.categoryController = categoryController;
         this.onChange = onChange;
         setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
-        category.setEditable(true);
+        category.addActionListener(event -> {
+            Category selected = findCategory((String) category.getSelectedItem());
+            category.setToolTipText(selected == null ? null : selected.getDescription());
+        });
         JPanel form = new JPanel();
         form.setLayout(new BoxLayout(form, BoxLayout.Y_AXIS));
         JPanel common = grid();
@@ -169,10 +173,28 @@ final class EquipmentCatalogPanel extends JPanel {
         return List.of();
     }
     void refreshCategories() {
-        Object previous = category.getEditor().getItem();
-        category.removeAllItems();
-        for (Category c : categories) category.addItem(c.getName());
-        category.setSelectedItem(previous);
+        String previous = (String) category.getSelectedItem();
+        String[] names = categoryController.getCategories().stream()
+                .map(Category::getName).toArray(String[]::new);
+        category.setModel(new DefaultComboBoxModel<>(names));
+        Category selected = findCategory(previous);
+        category.setSelectedItem(selected == null ? null : selected.getName());
+        category.setToolTipText(selected == null ? null : selected.getDescription());
+    }
+
+    private Category findCategory(String name) {
+        return categoryController.getCategories().stream()
+                .filter(item -> item.getName().equalsIgnoreCase(name))
+                .findFirst()
+                .orElse(null);
+    }
+
+    static String stockStatus(Equipment equipment) {
+        int stock = equipment.getAvailableQuantity();
+        if (stock == 0) {
+            return "Sin stock";
+        }
+        return stock * 4L <= equipment.getTotalQuantity() ? "Poco stock" : "Disponible";
     }
     void refresh() {
         Integer previous = selectedId;
@@ -184,15 +206,15 @@ final class EquipmentCatalogPanel extends JPanel {
         int match = -1;
         for (Equipment item : controller.getEquipmentList()) {
             int stock = item.getAvailableQuantity();
-            String cat = item.getCategory() == null ? "" : text(item.getCategory().getName());
+            Category itemCategory = categoryController.resolveEquipmentCategory(item.getCategory());
+            String cat = itemCategory == null ? "" : text(itemCategory.getName());
             if (onlyAvailable.isSelected() && stock == 0) continue;
             if (!(item.getName() + " " + cat).toLowerCase(Locale.ROOT).contains(query)) continue;
             Type t = typeOf(item);
             List<String> fields = values(item);
             java.util.StringJoiner summary = new java.util.StringJoiner(", ");
             for (int i = 0; i < fields.size(); i++) summary.add(t.fields[i] + ": " + fields.get(i));
-            String state = stock == 0 ? "Sin stock"
-                    : stock * 4L <= item.getTotalQuantity() ? "Poco stock" : "Disponible";
+            String state = stockStatus(item);
             rows.addRow(new Object[]{item.getId(), item.getName(), t.label, summary.toString(),
                     item.getTotalQuantity(), stock, state, item.getRentalPrice()});
             if (previous != null && previous == item.getId()) match = rows.getRowCount() - 1;
@@ -213,7 +235,7 @@ final class EquipmentCatalogPanel extends JPanel {
         selection(null);
         name.setText(""); price.setText(""); total.setText(""); available.setText("");
         type.setSelectedItem(Type.GENERAL);
-        category.setSelectedItem("");
+        category.setSelectedItem(null);
         inputs.values().forEach(fields -> fields.values().forEach(field -> field.setText("")));
     }
     private void loadSelection() {
@@ -224,7 +246,12 @@ final class EquipmentCatalogPanel extends JPanel {
         Type t = typeOf(item);
         type.setSelectedItem(t);
         name.setText(item.getName());
-        category.setSelectedItem(item.getCategory() == null ? "" : item.getCategory().getName());
+        Category itemCategory = categoryController.resolveEquipmentCategory(item.getCategory());
+        category.setSelectedItem(itemCategory == null ? null : itemCategory.getName());
+        if (itemCategory != null && findCategory(itemCategory.getName()) == null) {
+            category.setSelectedItem(null);
+            category.setToolTipText("Categoría anterior: " + itemCategory.getName());
+        }
         price.setText(String.valueOf(item.getRentalPrice()));
         total.setText(String.valueOf(item.getTotalQuantity()));
         available.setText(String.valueOf(item.getAvailableQuantity()));
@@ -242,10 +269,16 @@ final class EquipmentCatalogPanel extends JPanel {
     }
     private Equipment read(int id) {
         String title = name.getText().strip();
-        String catName = java.util.Objects.toString(category.getEditor().getItem(), "").strip();
-        if (title.isEmpty() || catName.isEmpty()) throw new IllegalArgumentException("Complete nombre y categoría.");
-        Category cat = categories.stream().filter(c -> c.getName().equalsIgnoreCase(catName)).findFirst()
-                .orElseGet(() -> new Category(categories.stream().mapToInt(Category::getId).max().orElse(0) + 1, catName, catName));
+        Category cat = findCategory((String) category.getSelectedItem());
+        if (cat == null && selectedId != null) {
+            Equipment existing = controller.findEquipmentById(selectedId);
+            if (existing != null) {
+                cat = categoryController.resolveEquipmentCategory(existing.getCategory());
+            }
+        }
+        if (title.isEmpty() || cat == null) {
+            throw new IllegalArgumentException("Complete el nombre y seleccione una categoría registrada.");
+        }
         double rate;
         try { rate = Double.parseDouble(price.getText().strip().replace(',', '.')); }
         catch (NumberFormatException ex) { throw new IllegalArgumentException("Ingrese un precio por día válido."); }
