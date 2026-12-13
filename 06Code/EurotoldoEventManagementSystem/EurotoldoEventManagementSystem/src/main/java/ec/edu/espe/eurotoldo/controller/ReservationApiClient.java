@@ -14,7 +14,7 @@ import java.util.ArrayList;
 public class ReservationApiClient extends ApiClient {
 
     private static final String RESERVATIONS_URL
-            = "http://localhost:3000/api/reservations";
+            = ApiConfig.endpoint("/api/reservations");
 
     private final Gson gson;
     private final ReservationJsonConverter converter;

@@ -28,7 +28,7 @@ public class ReservationTest {
 
     @Test
     public void testAddValidAssignment() {
-        Assignment assignment = new Assignment(1, new Equipment(1, "Mesa", null, 20), 2);
+        Assignment assignment = new Assignment(1, new Equipment(1, "Mesa", new Category(1, "General", "Categoria general"), 20), 2);
         value.getAssignments().add(assignment);
         assertEquals(1, value.getAssignments().size());
         assertSame(assignment, value.getAssignments().get(0));

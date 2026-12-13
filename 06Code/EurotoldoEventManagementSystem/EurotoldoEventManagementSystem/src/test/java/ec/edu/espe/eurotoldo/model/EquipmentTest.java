@@ -6,10 +6,12 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class EquipmentTest {
     private Equipment value;
+    private Category defaultCategory;
 
     @BeforeEach
     public void setUp() {
-        value = new Equipment(1, "Mesa", null, 20);
+        defaultCategory = new Category(1, "General", "Mobiliario");
+        value = new Equipment(1, "Mesa", defaultCategory, 20);
     }
 
     @Test
@@ -30,8 +32,10 @@ public class EquipmentTest {
     }
 
     @Test
-    public void testOptionalCategory() {
-        assertNull(value.getCategory());
+    public void testNullCategoryThrowsException() {
+        assertThrows(IllegalArgumentException.class, () -> {
+            value.setCategory(null);
+        });
     }
 
     @Test

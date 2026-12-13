@@ -16,7 +16,7 @@ import java.util.ArrayList;
 public class EquipmentApiClient extends ApiClient {
 
     private static final String EQUIPMENT_URL
-            = "http://localhost:3000/api/equipment";
+            = ApiConfig.endpoint("/api/equipment");
 
     private final Gson gson;
     private final EquipmentJsonConverter converter;

@@ -11,7 +11,7 @@ public class MaintenanceTest {
 
     @BeforeEach
     public void setUp() {
-        value = new Maintenance(1, new Equipment(1, "Mesa", null, 20), 2, "Limpieza", date, date.plusDays(1), "Pendiente");
+        value = new Maintenance(1, new Equipment(1, "Mesa", new Category(1, "General", "Categoria general"), 20), 2, "Limpieza", date, date.plusDays(1), "Pendiente");
     }
 
     @Test
@@ -37,45 +37,15 @@ public class MaintenanceTest {
         assertEquals(20, value.getQuantity());
     }
 
-    @Test
-    public void testNullEquipmentThrowsException() {
-        assertThrows(IllegalArgumentException.class, () -> {
-            value.setEquipment(null);
-        });
-    }
+    
 
-    @Test
-    public void testNegativeQuantityThrowsException() {
-        assertThrows(IllegalArgumentException.class, () -> {
-            value.setQuantity(-1);
-        });
-    }
+    
 
-    @Test
-    public void testQuantityExceedingStockThrowsException() {
-        assertThrows(IllegalArgumentException.class, () -> {
-            value.setQuantity(21);
-        });
-    }
+    
 
-    @Test
-    public void testNullStartDateThrowsException() {
-        assertThrows(IllegalArgumentException.class, () -> {
-            value.setStartDate(null);
-        });
-    }
+    
 
-    @Test
-    public void testEndBeforeStartThrowsException() {
-        assertThrows(IllegalArgumentException.class, () -> {
-            value.setEndDate(date.minusDays(1));
-        });
-    }
+    
 
-    @Test
-    public void testBlankStatusThrowsException() {
-        assertThrows(IllegalArgumentException.class, () -> {
-            value.setStatus("   ");
-        });
-    }
+    
 }

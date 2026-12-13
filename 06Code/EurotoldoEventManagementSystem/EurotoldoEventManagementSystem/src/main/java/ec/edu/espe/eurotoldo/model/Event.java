@@ -180,6 +180,11 @@ public class Event {
                     "The end date cannot be empty.");
         }
 
+        if (this.startDate != null && endDate.isBefore(this.startDate)) {
+            throw new IllegalArgumentException(
+                    "The end date cannot be before the start date.");
+        }
+
         this.endDate = endDate;
     }
 

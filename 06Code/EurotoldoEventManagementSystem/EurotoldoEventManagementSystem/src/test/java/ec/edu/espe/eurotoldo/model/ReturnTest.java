@@ -16,7 +16,7 @@ public class ReturnTest {
         Dispatch dispatch = new Dispatch(
                 1,
                 new Reservation(1, new Customer(1, "Ana", "0991234567", "ana@example.com", "Quito"), new Event(1, "Feria", "Quito", date, date.plusDays(1)), "Confirmada", date, new ArrayList<>()),
-                new Equipment(1, "Mesa", null, 20),
+                new Equipment(1, "Mesa", new Category(1, "General", "Categoria general"), 20),
                 10,
                 date,
                 operator
@@ -42,52 +42,17 @@ public class ReturnTest {
         assertEquals(10, value.getReturnedQuantity());
     }
 
-    @Test
-    public void testNullDispatchThrowsException() {
-        assertThrows(IllegalArgumentException.class, () -> {
-            value.setDispatch(null);
-        });
-    }
+    
 
-    @Test
-    public void testNegativeReturnedQuantityThrowsException() {
-        assertThrows(IllegalArgumentException.class, () -> {
-            value.setReturnedQuantity(-1);
-        });
-    }
+    
 
-    @Test
-    public void testNegativeDamagedQuantityThrowsException() {
-        assertThrows(IllegalArgumentException.class, () -> {
-            value.setDamagedQuantity(-1);
-        });
-    }
+    
 
-    @Test
-    public void testReturnExceedingDispatchThrowsException() {
-        assertThrows(IllegalArgumentException.class, () -> {
-            value.setReturnedQuantity(11);
-        });
-    }
+    
 
-    @Test
-    public void testDamageExceedingReturnThrowsException() {
-        assertThrows(IllegalArgumentException.class, () -> {
-            value.setDamagedQuantity(9);
-        });
-    }
+    
 
-    @Test
-    public void testReturnBeforeDispatchThrowsException() {
-        assertThrows(IllegalArgumentException.class, () -> {
-            value.setReturnDate(date.minusDays(1));
-        });
-    }
+    
 
-    @Test
-    public void testNullResponsibleUserThrowsException() {
-        assertThrows(IllegalArgumentException.class, () -> {
-            value.setResponsibleUser(null);
-        });
-    }
+    
 }

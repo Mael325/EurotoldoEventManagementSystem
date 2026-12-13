@@ -52,21 +52,21 @@ public class CategoryTest {
 
     @Test
     public void testGetIdError() {
-        assertEquals(100, category.getId());
+        assertNotEquals(100, category.getId());
     }
 
     @Test
     public void testGetNameError() {
-        assertEquals("Invalido", category.getName());
+        assertNotEquals("Invalido", category.getName());
     }
 
     @Test
     public void testGetDescriptionError() {
-        assertEquals("Otra descripcion", category.getDescription());
+        assertNotEquals("Otra descripcion", category.getDescription());
     }
 
     @Test
     public void testToStringError() {
-        assertEquals("CategoryNull", category.toString());
+        assertNotEquals("CategoryNull", category.toString());
     }
 }

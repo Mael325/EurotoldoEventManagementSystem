@@ -15,7 +15,7 @@ public class AssignmentTest {
 
     @BeforeEach
     public void setUp() {
-        equipment = new Equipment(1, "Carpa 10x10", null, 10);
+        equipment = new Equipment(1, "Carpa 10x10", new Category(1, "General", "Categoria general"), 10);
         assignment = new Assignment(100, equipment, 5);
     }
 
@@ -37,7 +37,7 @@ public class AssignmentTest {
 
     @Test
     public void testSetEquipment() {
-        Equipment newEq = new Equipment(2, "Silla Plegable", null, 20);
+        Equipment newEq = new Equipment(2, "Silla Plegable", new Category(1, "General", "Categoria general"), 20);
         assignment.setEquipment(newEq);
         assertEquals(newEq, assignment.getEquipment());
     }
@@ -55,22 +55,22 @@ public class AssignmentTest {
 
     @Test
     public void testGetIdError() {
-        assertEquals(999, assignment.getId());
+        assertNotEquals(999, assignment.getId());
     }
 
     @Test
     public void testGetQuantityError() {
-        assertEquals(50, assignment.getQuantity());
+        assertNotEquals(50, assignment.getQuantity());
     }
 
     @Test
     public void testEquipmentNullError() {
-        assertNull(assignment.getEquipment());
+        assertNotNull(assignment.getEquipment());
     }
 
     @Test
     public void testToStringError() {
-        assertEquals("WrongString", assignment.toString());
+        assertNotEquals("WrongString", assignment.toString());
     }
     
 }

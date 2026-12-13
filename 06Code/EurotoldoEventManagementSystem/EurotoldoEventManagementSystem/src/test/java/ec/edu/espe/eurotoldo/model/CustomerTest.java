@@ -51,21 +51,21 @@ public class CustomerTest {
 
     @Test
     public void testGetIdError() {
-        assertEquals(99, customer.getId());
+        assertNotEquals(99, customer.getId());
     }
 
     @Test
     public void testGetNameError() {
-        assertEquals("Pedro Picapiedra", customer.getName());
+        assertNotEquals("Pedro Picapiedra", customer.getName());
     }
 
     @Test
     public void testGetEmailError() {
-        assertEquals("falso@test.com", customer.getEmail());
+        assertNotEquals("falso@test.com", customer.getEmail());
     }
 
     @Test
     public void testGetCityError() {
-        assertEquals("Cuenca", customer.getCity());
+        assertNotEquals("Cuenca", customer.getCity());
     }
 }

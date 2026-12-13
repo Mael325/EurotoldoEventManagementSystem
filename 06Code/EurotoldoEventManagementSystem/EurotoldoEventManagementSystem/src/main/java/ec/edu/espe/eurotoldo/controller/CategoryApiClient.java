@@ -9,7 +9,7 @@ import java.util.List;
 
 final class CategoryApiClient extends ApiClient {
 
-    private static final String CATEGORIES_URL = "http://localhost:3000/api/categories";
+    private static final String CATEGORIES_URL = ApiConfig.endpoint("/api/categories");
     private final Gson gson = GsonFactory.createGson();
 
     List<Category> getCategories() {

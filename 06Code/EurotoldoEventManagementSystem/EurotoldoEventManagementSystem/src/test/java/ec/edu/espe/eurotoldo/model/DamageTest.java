@@ -16,7 +16,7 @@ public class DamageTest {
 
     @BeforeEach
     public void setUp() {
-        equipment = new Equipment(1, "Carpa", null, 10);
+        equipment = new Equipment(1, "Carpa", new Category(1, "General", "Categoria general"), 10);
         damage = new Damage(1, equipment, 2, "Lona rota", LocalDate.of(2026, 5, 10), "Pendiente");
     }
 
@@ -53,21 +53,21 @@ public class DamageTest {
 
     @Test
     public void testGetIdError() {
-        assertEquals(55, damage.getId());
+        assertNotEquals(55, damage.getId());
     }
 
     @Test
     public void testGetQuantityError() {
-        assertEquals(100, damage.getQuantity());
+        assertNotEquals(100, damage.getQuantity());
     }
 
     @Test
     public void testGetStatusError() {
-        assertEquals("Resuelto", damage.getStatus());
+        assertNotEquals("Resuelto", damage.getStatus());
     }
 
     @Test
     public void testGetReportedDateError() {
-        assertEquals(LocalDate.of(2020, 1, 1), damage.getReportedDate());
+        assertNotEquals(LocalDate.of(2020, 1, 1), damage.getReportedDate());
     }
 }

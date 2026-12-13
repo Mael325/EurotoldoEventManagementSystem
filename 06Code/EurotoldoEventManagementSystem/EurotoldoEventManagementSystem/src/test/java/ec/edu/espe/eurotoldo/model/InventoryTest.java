@@ -21,15 +21,15 @@ public class InventoryTest {
 
     @Test
     public void testAddEquipment() {
-        Equipment eq = new Equipment(1, "Carpa 10x10", null, 15);
+        Equipment eq = new Equipment(1, "Carpa 10x10", new Category(1, "General", "Categoria general"), 15);
         boolean result = inventory.addEquipment(eq);
         assertTrue(result);
     }
 
     @Test
     public void testAddMultipleEquipment() {
-        Equipment eq1 = new Equipment(1, "Carpa 10x10", null, 5);
-        Equipment eq2 = new Equipment(2, "Silla Plegable", null, 100);
+        Equipment eq1 = new Equipment(1, "Carpa 10x10", new Category(1, "General", "Categoria general"), 5);
+        Equipment eq2 = new Equipment(2, "Silla Plegable", new Category(1, "General", "Categoria general"), 100);
         inventory.addEquipment(eq1);
         boolean result = inventory.addEquipment(eq2);
         assertTrue(result);
@@ -37,7 +37,7 @@ public class InventoryTest {
 
     @Test
     public void testFindEquipmentById() {
-        Equipment eq = new Equipment(10, "Mesa Redonda", null, 20);
+        Equipment eq = new Equipment(10, "Mesa Redonda", new Category(1, "General", "Categoria general"), 20);
         inventory.addEquipment(eq);
         Equipment found = inventory.findEquipmentById(10);
         assertNotNull(found);
@@ -45,21 +45,21 @@ public class InventoryTest {
 
     @Test
     public void testAddZeroQuantityEquipment() {
-        Equipment eq = new Equipment(3, "Pantalla LED", null, 0);
+        Equipment eq = new Equipment(3, "Pantalla LED", new Category(1, "General", "Categoria general"), 0);
         boolean result = inventory.addEquipment(eq);
         assertTrue(result);
     }
 
     @Test
     public void testGetEquipmentList() {
-        inventory.addEquipment(new Equipment(1, "Generador", null, 2));
+        inventory.addEquipment(new Equipment(1, "Generador", new Category(1, "General", "Categoria general"), 2));
         assertEquals(1, inventory.getEquipmentList().size());
     }
 
     @Test
     public void testFindLastEquipment() {
-        inventory.addEquipment(new Equipment(1, "A1", null, 10));
-        inventory.addEquipment(new Equipment(2, "A2", null, 10));
+        inventory.addEquipment(new Equipment(1, "A1", new Category(1, "General", "Categoria general"), 10));
+        inventory.addEquipment(new Equipment(2, "A2", new Category(1, "General", "Categoria general"), 10));
         Equipment found = inventory.findEquipmentById(2);
         assertNotNull(found);
     }
@@ -72,15 +72,16 @@ public class InventoryTest {
 
     @Test
     public void testAddDuplicateIdEquipment_ShouldReturnFalse() {
-        inventory.addEquipment(new Equipment(1, "Blue Tent", null, 10));
-        boolean result = inventory.addEquipment(new Equipment(1, "Red Tent", null, 5));
+        inventory.addEquipment(new Equipment(1, "Blue Tent", new Category(1, "General", "Categoria general"), 10));
+        boolean result = inventory.addEquipment(new Equipment(1, "Red Tent", new Category(1, "General", "Categoria general"), 5));
         assertFalse(result, "Adding duplicate equipment ID must return false.");
     }
 
     @Test
-    public void testAddNegativeQuantityEquipment_ShouldReturnFalse() {
-        boolean result = inventory.addEquipment(new Equipment(4, "Projector", null, -5));
-        assertFalse(result, "Adding equipment with negative quantity must return false.");
+    public void testAddNegativeQuantityEquipment_ShouldThrowException() {
+        assertThrows(IllegalArgumentException.class, () -> {
+            new Equipment(99, "Silla", new Category(1, "General", "Categoria general"), -5);
+        });
     }
 
     @Test

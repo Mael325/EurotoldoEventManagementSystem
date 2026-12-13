@@ -274,7 +274,7 @@ public class FrmSplash extends JFrame {
         footerPanel.setBackground(BACKGROUND);
 
         JLabel versionLabel = new JLabel(
-                "Versión 0.9.5"
+                "Versión 1.0.0"
         );
 
         versionLabel.setForeground(
