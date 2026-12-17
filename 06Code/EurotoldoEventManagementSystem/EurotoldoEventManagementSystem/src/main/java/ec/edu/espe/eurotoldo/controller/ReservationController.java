@@ -6,6 +6,10 @@ import ec.edu.espe.eurotoldo.model.Event;
 import ec.edu.espe.eurotoldo.model.Quote;
 import ec.edu.espe.eurotoldo.model.Reservation;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 
 /**
  *
@@ -24,9 +28,13 @@ public class ReservationController {
             QuoteController quoteController,
             EquipmentController equipmentController) {
 
-        reservations = new ArrayList<>();
-        apiClient = new ReservationApiClient();
+        this(quoteController, equipmentController, new ReservationApiClient());
+    }
 
+    ReservationController(QuoteController quoteController, EquipmentController equipmentController,
+            ReservationApiClient apiClient) {
+        reservations = new ArrayList<>();
+        this.apiClient = apiClient;
         this.quoteController = quoteController;
         this.equipmentController = equipmentController;
     }
@@ -59,36 +67,69 @@ public class ReservationController {
         return true;
     }
 
-    public boolean createReservationFromQuote(
-            int quoteId) {
+    public enum ReservationIssue {
+        ALREADY_RESERVED, MISSING_QUOTE, NOT_APPROVED, EMPTY_QUOTE, INVALID_QUOTE, INSUFFICIENT_STOCK
+    }
 
-        if (quoteId <= 0
-                || findReservationById(quoteId) != null) {
-            return false;
+    public record Availability(String name, long requested, int available) {
+        public boolean sufficient() {
+            return requested > 0 && requested <= available;
+        }
+    }
+
+    public record ReservationCheck(Quote quote, List<Availability> items, ReservationIssue issue) {
+        public boolean allowed() {
+            return issue == null;
+        }
+    }
+
+    public ReservationCheck checkReservation(int quoteId) {
+        if (findReservationById(quoteId) != null) {
+            return new ReservationCheck(null, List.of(), ReservationIssue.ALREADY_RESERVED);
+        }
+        Quote quote = quoteId > 0 ? quoteController.findQuoteById(quoteId) : null;
+        if (quote == null) {
+            return new ReservationCheck(null, List.of(), ReservationIssue.MISSING_QUOTE);
+        }
+        if (!quote.isApproved()) {
+            return new ReservationCheck(quote, List.of(), ReservationIssue.NOT_APPROVED);
+        }
+        if (quote.getAssignments() == null || quote.getAssignments().isEmpty()) {
+            return new ReservationCheck(quote, List.of(), ReservationIssue.EMPTY_QUOTE);
+        }
+        if (quote.getEvent() == null || !quote.getEvent().hasValidDates() || quote.getCustomer() == null) {
+            return new ReservationCheck(quote, List.of(), ReservationIssue.INVALID_QUOTE);
         }
 
-        Quote quote = quoteController.findQuoteById(
-                quoteId
-        );
-
-        if (quote == null || !quote.isApproved()) {
-            return false;
-        }
-
-        for (Assignment assignment
-                : quote.getAssignments()) {
-
-            int equipmentId
-                    = assignment.getEquipment().getId();
-
-            if (!isEquipmentAvailableForEvent(
-                    equipmentId,
-                    assignment.getQuantity(),
-                    quote.getEvent())) {
-
-                return false;
+        Map<Integer, Long> requested = new LinkedHashMap<>();
+        for (Assignment line : quote.getAssignments()) {
+            if (line == null || line.getEquipment() == null || line.getQuantity() <= 0) {
+                return new ReservationCheck(quote, List.of(), ReservationIssue.INVALID_QUOTE);
             }
+            requested.merge(line.getEquipment().getId(), (long) line.getQuantity(), Long::sum);
         }
+        double total = quote.calculateTotal();
+        if (!Double.isFinite(total) || total <= 0) {
+            return new ReservationCheck(quote, List.of(), ReservationIssue.INVALID_QUOTE);
+        }
+
+        List<Availability> items = new ArrayList<>();
+        for (var entry : requested.entrySet()) {
+            int id = entry.getKey();
+            String name = quote.findAssignmentByEquipmentId(id).getEquipment().getName();
+            items.add(new Availability(name, entry.getValue(), availableForEvent(id, quote.getEvent())));
+        }
+        boolean enough = items.stream().allMatch(Availability::sufficient);
+        return new ReservationCheck(quote, List.copyOf(items),
+                enough ? null : ReservationIssue.INSUFFICIENT_STOCK);
+    }
+
+    public boolean createReservationFromQuote(int quoteId) {
+        ReservationCheck check = checkReservation(quoteId);
+        if (!check.allowed()) {
+            return false;
+        }
+        Quote quote = check.quote();
 
         try {
             Reservation reservation = new Reservation(
@@ -120,71 +161,46 @@ public class ReservationController {
         return null;
     }
 
-    public boolean isEquipmentAvailableForEvent(
-            int equipmentId,
-            int requestedQuantity,
-            Event event) {
-
-        Equipment equipment
-                = equipmentController.findEquipmentById(
-                        equipmentId
-                );
-
-        if (equipment == null
-                || event == null
-                || requestedQuantity <= 0) {
-
-            return false;
-        }
-
-        int reservedQuantity = getReservedQuantity(
-                equipmentId,
-                event
-        );
-
-        int availableQuantity
-                = equipment.getTotalQuantity()
-                - reservedQuantity;
-
-        return requestedQuantity <= availableQuantity;
+    public boolean isEquipmentAvailableForEvent(int equipmentId, int requestedQuantity, Event event) {
+        return requestedQuantity > 0 && requestedQuantity <= availableForEvent(equipmentId, event);
     }
 
-    public int getReservedQuantity(
-            int equipmentId,
-            Event requestedEvent) {
+    private int availableForEvent(int equipmentId, Event event) {
+        Equipment equipment = equipmentController.findEquipmentById(equipmentId);
+        if (equipment == null || event == null || !event.hasValidDates()) {
+            return 0;
+        }
+        return Math.max(0, equipment.getAvailableQuantity() - getReservedQuantity(equipmentId, event));
+    }
 
-        int reservedQuantity = 0;
-
+    /** Peak simultaneous demand during the requested interval, including both rental dates. */
+    public int getReservedQuantity(int equipmentId, Event requestedEvent) {
+        if (requestedEvent == null || !requestedEvent.hasValidDates()) {
+            return 0;
+        }
+        Map<Long, Long> changes = new TreeMap<>();
         for (Reservation reservation : reservations) {
-
-            if (Reservation.CANCELLED.equals(
-                    reservation.getStatus())
-                    || Reservation.COMPLETED.equals(
-                            reservation.getStatus())) {
-
+            Event event = reservation.getEvent();
+            if (Reservation.CANCELLED.equals(reservation.getStatus())
+                    || Reservation.COMPLETED.equals(reservation.getStatus())
+                    || !datesOverlap(event, requestedEvent)) {
                 continue;
             }
-
-            if (!datesOverlap(
-                    reservation.getEvent(),
-                    requestedEvent)) {
-
-                continue;
-            }
-
-            for (Assignment assignment
-                    : reservation.getAssignments()) {
-
-                if (assignment.getEquipment().getId()
-                        == equipmentId) {
-
-                    reservedQuantity
-                            += assignment.getQuantity();
+            for (Assignment line : reservation.getAssignments()) {
+                if (line.getEquipment().getId() == equipmentId) {
+                    long quantity = line.getQuantity();
+                    changes.merge(event.getStartDate().toEpochDay(), quantity, Long::sum);
+                    changes.merge(event.getEndDate().toEpochDay() + 1, -quantity, Long::sum);
                 }
             }
         }
-
-        return reservedQuantity;
+        long active = 0;
+        long peak = 0;
+        for (long change : changes.values()) {
+            active += change;
+            peak = Math.max(peak, active);
+        }
+        return (int) Math.min(peak, Integer.MAX_VALUE);
     }
 
     public boolean cancelReservation(int id) {

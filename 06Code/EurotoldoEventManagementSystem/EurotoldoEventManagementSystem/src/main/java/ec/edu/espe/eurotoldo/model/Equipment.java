@@ -53,6 +53,12 @@ public class Equipment implements Rentable {
         return quantity > 0 && quantity <= availableQuantity;
     }
 
+    static void validateStockQuantity(Equipment equipment, int quantity) {
+        if (equipment == null || quantity <= 0 || quantity > equipment.getTotalQuantity()) {
+            throw new IllegalArgumentException("Quantity must be between one and the equipment stock.");
+        }
+    }
+
     public String getEquipmentType() {
         return "General Equipment";
     }

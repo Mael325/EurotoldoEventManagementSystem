@@ -21,10 +21,12 @@ public class PaymentController {
     public PaymentController(
             ReservationController reservationController) {
 
-        this.reservationController
-                = reservationController;
+        this(reservationController, new PaymentApiClient());
+    }
 
-        apiClient = new PaymentApiClient();
+    PaymentController(ReservationController reservationController, PaymentApiClient apiClient) {
+        this.reservationController = reservationController;
+        this.apiClient = apiClient;
         payments = new ArrayList<>();
     }
 
@@ -191,10 +193,10 @@ public class PaymentController {
             return false;
         }
 
-        if (amount <= 0) {
+        if (!Double.isFinite(amount) || amount <= 0 || Math.round(amount * 100.0) / 100.0 != amount) {
             System.out.println(
                     "Error: El monto del pago "
-                    + "debe ser mayor que cero."
+                    + "debe ser positivo y tener como máximo dos decimales."
             );
             return false;
         }

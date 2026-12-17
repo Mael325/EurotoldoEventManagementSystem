@@ -2811,203 +2811,46 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         }
     }
 
-    private boolean confirmReservationCreation(
-            int quoteId) {
-
-        if (reservationController
-                .findReservationById(quoteId)
-                != null) {
-
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Ya existe una reserva "
-                    + "para la cotización "
-                    + quoteId + ".",
-                    "Reserva existente",
-                    JOptionPane.WARNING_MESSAGE
-            );
-
+    private boolean confirmReservationCreation(int quoteId) {
+        ReservationController.ReservationCheck check = reservationController.checkReservation(quoteId);
+        if (!check.allowed() && check.items().isEmpty()) {
+            String message = switch (check.issue()) {
+                case ALREADY_RESERVED -> "Ya existe una reserva para la cotización " + quoteId + ".";
+                case MISSING_QUOTE -> "No existe la cotización " + quoteId + ".";
+                case NOT_APPROVED -> "La cotización debe estar aprobada antes de crear la reserva.";
+                case EMPTY_QUOTE -> "La cotización no contiene equipos.";
+                default -> "Revise los datos de la cotización.";
+            };
+            JOptionPane.showMessageDialog(this, message, "Revisar cotización", JOptionPane.WARNING_MESSAGE);
             return false;
         }
 
-        Quote quote = quoteController
-                .findQuoteById(quoteId);
+        Quote quote = check.quote();
+        Event event = quote.getEvent();
+        StringBuilder summary = new StringBuilder()
+                .append("Cliente: ").append(quote.getCustomer().getName())
+                .append("\nEvento: ").append(event.getName())
+                .append("\nFechas: ").append(formatDate(event.getStartDate()))
+                .append(" al ").append(formatDate(event.getEndDate()))
+                .append("\nDías de alquiler: ").append(quote.calculateRentalDays())
+                .append("\n\nDisponibilidad de equipos:\n");
 
-        if (quote == null) {
-
-            JOptionPane.showMessageDialog(
-                    this,
-                    "No existe la cotización "
-                    + quoteId + ".",
-                    "Cotización no encontrada",
-                    JOptionPane.WARNING_MESSAGE
-            );
-
+        for (ReservationController.Availability item : check.items()) {
+            summary.append("• ").append(item.name())
+                    .append(": solicitados ").append(item.requested())
+                    .append(", disponibles ").append(item.available())
+                    .append(item.sufficient() ? " [DISPONIBLE]" : " [NO DISPONIBLE]")
+                    .append("\n");
+        }
+        summary.append(String.format(Locale.US, "\nTotal de la reserva: $%.2f", quote.calculateTotal()));
+        if (!check.allowed()) {
+            JOptionPane.showMessageDialog(this, summary.toString(),
+                    "Equipos no disponibles", JOptionPane.WARNING_MESSAGE);
             return false;
         }
-
-        if (!quote.isApproved()) {
-
-            JOptionPane.showMessageDialog(
-                    this,
-                    "La cotización debe estar "
-                    + "aprobada antes de crear "
-                    + "la reserva.",
-                    "Cotización pendiente",
-                    JOptionPane.WARNING_MESSAGE
-            );
-
-            return false;
-        }
-
-        if (quote.getAssignments() == null
-                || quote.getAssignments().isEmpty()) {
-
-            JOptionPane.showMessageDialog(
-                    this,
-                    "La cotización no contiene "
-                    + "equipos.",
-                    "Cotización sin equipos",
-                    JOptionPane.WARNING_MESSAGE
-            );
-
-            return false;
-        }
-
-        StringBuilder summary
-                = new StringBuilder();
-
-        summary.append(
-                "Cliente: "
-        ).append(
-                quote.getCustomer().getName()
-        ).append(
-                "\nEvento: "
-        ).append(
-                quote.getEvent().getName()
-        ).append(
-                "\nFechas: "
-        ).append(
-                formatDate(
-                        quote.getEvent()
-                                .getStartDate()
-                )
-        ).append(
-                " al "
-        ).append(
-                formatDate(
-                        quote.getEvent()
-                                .getEndDate()
-                )
-        ).append(
-                "\nDías de alquiler: "
-        ).append(
-                quote.calculateRentalDays()
-        ).append(
-                "\n\nDisponibilidad de equipos:\n"
-        );
-
-        boolean allAvailable = true;
-
-        for (Assignment assignment
-                : quote.getAssignments()) {
-
-            int equipmentId
-                    = assignment.getEquipment()
-                            .getId();
-
-            Equipment equipment
-                    = equipmentController
-                            .findEquipmentById(
-                                    equipmentId
-                            );
-
-            int reservedQuantity
-                    = reservationController
-                            .getReservedQuantity(
-                                    equipmentId,
-                                    quote.getEvent()
-                            );
-
-            int availableQuantity = 0;
-
-            if (equipment != null) {
-                availableQuantity = Math.max(
-                        0,
-                        equipment.getTotalQuantity()
-                        - reservedQuantity
-                );
-            }
-
-            boolean available
-                    = reservationController
-                            .isEquipmentAvailableForEvent(
-                                    equipmentId,
-                                    assignment.getQuantity(),
-                                    quote.getEvent()
-                            );
-
-            allAvailable
-                    = allAvailable && available;
-
-            summary.append(
-                    "• "
-            ).append(
-                    assignment.getEquipment()
-                            .getName()
-            ).append(
-                    ": solicitados "
-            ).append(
-                    assignment.getQuantity()
-            ).append(
-                    ", disponibles "
-            ).append(
-                    availableQuantity
-            ).append(
-                    available
-                    ? " [DISPONIBLE]"
-                    : " [NO DISPONIBLE]"
-            ).append(
-                    "\n"
-            );
-        }
-
-        summary.append(
-                "\nTotal de la reserva: $"
-        ).append(
-                String.format(
-                        java.util.Locale.US,
-                        "%.2f",
-                        quote.calculateTotal()
-                )
-        );
-
-        if (!allAvailable) {
-
-            JOptionPane.showMessageDialog(
-                    this,
-                    summary.toString(),
-                    "Equipos no disponibles",
-                    JOptionPane.WARNING_MESSAGE
-            );
-
-            return false;
-        }
-
-        int confirmation
-                = JOptionPane.showConfirmDialog(
-                        this,
-                        summary
-                        + "\n\n¿Desea crear "
-                        + "la reserva?",
-                        "Verificación de disponibilidad",
-                        JOptionPane.YES_NO_OPTION,
-                        JOptionPane
-                                .INFORMATION_MESSAGE
-                );
-
-        return confirmation
-                == JOptionPane.YES_OPTION;
+        return JOptionPane.showConfirmDialog(this, summary + "\n\n¿Desea crear la reserva?",
+                "Verificación de disponibilidad", JOptionPane.YES_NO_OPTION,
+                JOptionPane.INFORMATION_MESSAGE) == JOptionPane.YES_OPTION;
     }
 
     private void selectReservationRowById(

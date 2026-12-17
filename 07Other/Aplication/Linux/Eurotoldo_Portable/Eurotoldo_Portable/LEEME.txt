@@ -1,0 +1,29 @@
+EUROTOLDO PORTABLE | Aplicación Java Swing para escritorio
+Extrae la carpeta Eurotoldo_Portable completa antes de iniciar.
+Requiere Java de escritorio 17 o superior e Internet para utilizar los datos compartidos.
+Servidor configurado: https://eurotoldo-api-demo.onrender.com
+
+Linux: abre una terminal en esta carpeta y ejecuta bash Instalar-Linux.sh (sin sudo).
+Usa el icono Eurotoldo en el menú Aplicaciones o añádelo a favoritos.
+El script copia el programa a ~/.local/share/eurotoldo y añade el lanzador a tu menú;
+también copia el acceso al escritorio si el sistema tiene esa carpeta habilitada.
+Windows: abre Abrir-Windows.cmd. macOS: abre Abrir-macOS.command.
+Si la distribución de Java instalada no incluye interfaz gráfica, instala la versión de escritorio.
+Alternativa en terminal (todos los sistemas):
+java "-Deurotoldo.api.url=https://eurotoldo-api-demo.onrender.com" -jar Eurotoldo.jar
+
+No es un instalador nativo universal: usa Java del sistema. Si ya usas el instalador
+nativo de Windows o un paquete macOS del equipo, ese paquete incluye su propio Java.
+Si cambia el dominio del servicio, edita la opción -D en los lanzadores y vuelve a ejecutar
+el instalador de acceso en Linux. El JAR solo, sin esa opción, usa localhost:3000.
+No incluyas credenciales en los lanzadores; usa un usuario personal de la aplicación.
+
+El JAR no se ha modificado. Fuente: compilación del equipo en GitHub Actions
+https://github.com/Mael325/EurotoldoEventManagementSystem/actions/runs/49134415311
+Commit: c086e0cf2d81f6083dc2651aa9ec94147e012bb0
+Extraído de Eurotoldo.app/Contents/app/Eurotoldo.jar (paquete macOS arm64).
+Se distribuye el JAR, sin el ejecutable ni el runtime nativo de macOS.
+SHA-256 del JAR: 1d850e90ed6faa0395e834816593d2b389739783697810cad0954d92065bfb26
+
+Material del equipo: abre Eurotoldo_Guia_Equipo.pdf y Eurotoldo_48_Eventos.html.
+Las fichas son ficticias y se cargan manualmente; no se transmiten a MongoDB.

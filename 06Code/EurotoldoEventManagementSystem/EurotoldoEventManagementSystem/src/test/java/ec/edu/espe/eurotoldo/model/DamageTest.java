@@ -42,6 +42,24 @@ public class DamageTest {
     }
 
     @Test
+    void rejectsDamageOutsideStockAndPreservesPreviousQuantity() {
+        assertThrows(IllegalArgumentException.class, () -> damage.setQuantity(0));
+        assertThrows(IllegalArgumentException.class, () -> damage.setQuantity(11));
+        assertEquals(2, damage.getQuantity());
+        damage.setQuantity(10);
+        assertEquals(10, damage.getQuantity());
+    }
+
+    @Test
+    void validatesStockWhenCreatingOrChangingEquipment() {
+        assertThrows(IllegalArgumentException.class, () ->
+                new Damage(2, equipment, 11, "Lona rota", damage.getReportedDate(), "Pendiente"));
+        Equipment singleTent = new Equipment(2, "Carpa", equipment.getCategory(), 1);
+        assertThrows(IllegalArgumentException.class, () -> damage.setEquipment(singleTent));
+        assertSame(equipment, damage.getEquipment());
+    }
+
+    @Test
     public void testGetDescription() {
         assertEquals("Lona rota", damage.getDescription());
     }
